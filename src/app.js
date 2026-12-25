@@ -9,30 +9,30 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
 
   /* ---------- Konstanta ---------- */
   var MODULES = [
-    { id: 'beranda',     label: 'Beranda',            color: 'var(--butter)',   phase: 0 },
-    { id: 'tugas',       label: 'Tugas',              color: 'var(--mint)',     phase: 2 },
-    { id: 'kalender',    label: 'Kalender',           color: 'var(--blue)',     phase: 2 },
-    { id: 'keuangan',    label: 'Keuangan',           color: 'var(--soft-red)', phase: 3 },
-    { id: 'akademik',    label: 'Akademik',           color: 'var(--lav)',      phase: 3 },
+    { id: 'beranda',     label: 'Dashboard',            color: 'var(--butter)',   phase: 0 },
+    { id: 'tugas',       label: 'Tasks',              color: 'var(--mint)',     phase: 2 },
+    { id: 'kalender',    label: 'Calendar',           color: 'var(--blue)',     phase: 2 },
+    { id: 'keuangan',    label: 'Finance',           color: 'var(--soft-red)', phase: 3 },
+    { id: 'akademik',    label: 'Academic',           color: 'var(--lav)',      phase: 3 },
     { id: 'hima',        label: 'HIMA',               color: 'var(--soft-red)', phase: 4 },
-    { id: 'sekretariat', label: 'Sekretariat',        color: 'var(--blue)',     phase: 4 },
-    { id: 'notulen',     label: 'Notulen & Catatan',  color: 'var(--butter)',   phase: 4 },
-    { id: 'kontak',      label: 'Kontak',             color: 'var(--mint)',     phase: 4 },
-    { id: 'bisnis',      label: 'Bisnis',             color: 'var(--lav)',      phase: 5 },
-    { id: 'sewabot',     label: 'Sewa Bot',           color: 'var(--blue)',     phase: 5 },
-    { id: 'tujuan',      label: 'Tujuan & Kebiasaan', color: 'var(--soft-red)', phase: 3 },
-    { id: 'pengaturan',  label: 'Pengaturan',         color: 'var(--butter)',   phase: 0 }
+    { id: 'sekretariat', label: 'Secretariat',        color: 'var(--blue)',     phase: 4 },
+    { id: 'notulen',     label: 'Meeting Notes',  color: 'var(--butter)',   phase: 4 },
+    { id: 'kontak',      label: 'Contacts',             color: 'var(--mint)',     phase: 4 },
+    { id: 'bisnis',      label: 'Business',             color: 'var(--lav)',      phase: 5 },
+    { id: 'sewabot',     label: 'Bot Rental',           color: 'var(--blue)',     phase: 5 },
+    { id: 'tujuan',      label: 'Goals & Habits', color: 'var(--soft-red)', phase: 3 },
+    { id: 'pengaturan',  label: 'Settings',         color: 'var(--butter)',   phase: 0 }
   ];
-  var CATEGORIES = { kuliah: 'Kuliah', hima: 'HIMA', bisnis: 'Bisnis', pribadi: 'Pribadi' };
-  var PRIORITIES = { tinggi: 'Tinggi', sedang: 'Sedang', rendah: 'Rendah' };
+  var CATEGORIES = { kuliah: 'Academic', hima: 'HIMA', bisnis: 'Business', pribadi: 'Personal' };
+  var PRIORITIES = { tinggi: 'High', sedang: 'Medium', rendah: 'Low' };
   var PRI_ORDER = { tinggi: 0, sedang: 1, rendah: 2 };
-  var TX_CAT = { kuliah: 'Kuliah', pribadi: 'Pribadi', hima: 'HIMA', bisnis: 'Bisnis', lainnya: 'Lainnya' };
+  var TX_CAT = { kuliah: 'Academic', pribadi: 'Personal', hima: 'HIMA', bisnis: 'Business', lainnya: 'Other' };
   var GRADE_POINTS = { A: 4, AB: 3.5, B: 3, BC: 2.5, C: 2, D: 1, E: 0 };
-  var PROG_STATUS = { rencana: 'Rencana', berjalan: 'Berjalan', selesai: 'Selesai' };
-  var LETTER_TYPE = { masuk: 'Surat masuk', keluar: 'Surat keluar' };
-  var NOTE_TYPE = { notulen: 'Notulen rapat', catatan: 'Catatan' };
-  var PROJ_STATUS = { baru: 'Baru', dikerjakan: 'Dikerjakan', selesai: 'Selesai' };
-  var BIZ_TABS = { proyek: 'Proyek', klien: 'Klien', pembayaran: 'Pembayaran', laporan: 'Laporan' };
+  var PROG_STATUS = { rencana: 'Planned', berjalan: 'In progress', selesai: 'Done' };
+  var LETTER_TYPE = { masuk: 'Incoming letter', keluar: 'Outgoing letter' };
+  var NOTE_TYPE = { notulen: 'Meeting minutes', catatan: 'Note' };
+  var PROJ_STATUS = { baru: 'New', dikerjakan: 'In progress', selesai: 'Done' };
+  var BIZ_TABS = { proyek: 'Projects', klien: 'Clients', pembayaran: 'Payments', laporan: 'Report' };
   var STORE_KEY = 'daymark-data-v1';
 
   // kode singkat untuk tiap koleksi data
@@ -43,26 +43,26 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   };
   var FORM_OF = {
     t: 'taskForm', x: 'txForm', c: 'courseForm', g: 'goalForm', p: 'programForm', s: 'letterForm', n: 'noteForm', k: 'contactForm',
-    l: 'clientForm', j: 'projectForm', y: 'paymentForm', r: 'rentalForm'
+    l: 'clientForm', j: 'projectForm', y: 'paymentForm', r: 'rentalForm', e: 'eventForm'
   };
-  var EDITABLE = { t: 1, x: 1, c: 1, g: 1, p: 1, s: 1, n: 1, k: 1, l: 1, j: 1, y: 1, r: 1 };
+  var EDITABLE = { t: 1, x: 1, c: 1, g: 1, p: 1, s: 1, n: 1, k: 1, l: 1, j: 1, y: 1, r: 1, e: 1 };
   var ADD_MSG = {
-    t: 'Tugas ditambahkan.', e: 'Agenda ditambahkan.', x: 'Transaksi dicatat.', c: 'Mata kuliah ditambahkan.',
-    g: 'Tujuan ditambahkan.', h: 'Kebiasaan ditambahkan.', p: 'Program kerja ditambahkan.', s: 'Surat dicatat.',
-    n: 'Catatan disimpan.', k: 'Kontak ditambahkan.', l: 'Klien ditambahkan.', j: 'Proyek ditambahkan.',
-    y: 'Pembayaran dicatat.', r: 'Sewa bot ditambahkan.'
+    t: 'Tugas added.', e: 'Agenda added.', x: 'Transaksi recorded.', c: 'Mata kuliah added.',
+    g: 'Tujuan added.', h: 'Kebiasaan added.', p: 'Work programs added.', s: 'Surat recorded.',
+    n: 'Catatan saved.', k: 'Kontak added.', l: 'Klien added.', j: 'Proyek added.',
+    y: 'Pembayaran recorded.', r: 'Sewa bot added.'
   };
   var DEL_MSG = {
-    t: 'Tugas dihapus.', e: 'Agenda dihapus.', x: 'Transaksi dihapus.', c: 'Mata kuliah dihapus.',
-    g: 'Tujuan dihapus.', h: 'Kebiasaan dihapus.', p: 'Program kerja dihapus.', s: 'Surat dihapus.',
-    n: 'Catatan dihapus.', k: 'Kontak dihapus.', l: 'Klien dihapus.', j: 'Proyek dihapus.',
-    y: 'Pembayaran dihapus.', r: 'Sewa bot dihapus.'
+    t: 'Tugas deleted.', e: 'Agenda deleted.', x: 'Transaksi deleted.', c: 'Mata kuliah deleted.',
+    g: 'Tujuan deleted.', h: 'Kebiasaan deleted.', p: 'Work programs deleted.', s: 'Surat deleted.',
+    n: 'Catatan deleted.', k: 'Kontak deleted.', l: 'Klien deleted.', j: 'Proyek deleted.',
+    y: 'Pembayaran deleted.', r: 'Sewa bot deleted.'
   };
   var DEL_ASK = {
-    t: 'Hapus tugas ini?', e: 'Hapus agenda ini?', x: 'Hapus transaksi ini?', c: 'Hapus mata kuliah ini?',
-    g: 'Hapus tujuan ini?', h: 'Hapus kebiasaan ini?', p: 'Hapus program kerja ini?', s: 'Hapus surat ini?',
-    n: 'Hapus catatan ini?', k: 'Hapus kontak ini?', l: 'Hapus klien ini?', j: 'Hapus proyek ini?',
-    y: 'Hapus pembayaran ini?', r: 'Hapus sewa bot ini?'
+    t: 'Delete this task?', e: 'Delete this agenda?', x: 'Delete this transaction?', c: 'Delete this course?',
+    g: 'Delete this goal?', h: 'Delete this habit?', p: 'Delete this program?', s: 'Delete this letter?',
+    n: 'Delete this note?', k: 'Delete this contact?', l: 'Delete this client?', j: 'Delete this project?',
+    y: 'Delete this payment?', r: 'Delete this rental?'
   };
 
   /* ---------- Utilitas ---------- */
@@ -106,6 +106,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   function byTime(a, b) { return (a.time || '99:99') < (b.time || '99:99') ? -1 : 1; }
   function isDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseDay(s).getTime()); }
 
+  var data = { locked: false };
+  Object.keys(COL).forEach(function (k) { data[COL[k]] = []; });
+
   /* ---------- Penyimpanan (Supabase) ---------- */
   var COLLECTIONS = Object.keys(COL).map(function (k) { return COL[k]; });
   var session = null;
@@ -117,20 +120,20 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   var saveChain = Promise.resolve(false);
 
   function viewLoading() {
-    return '<header class="page-head"><h1>Memuat data</h1><p class="muted">Mengambil data dari server…</p></header>';
+    return '<header class="page-head"><h1>Loading data</h1><p class="muted">Mengambil data dari server…</p></header>';
   }
   function viewLoadError() {
-    return '<header class="page-head"><h1>Data belum bisa dimuat</h1><p class="muted">Periksa koneksi internet, lalu coba lagi.</p></header>' +
+    return '<header class="page-head"><h1>Data failed to load</h1><p class="muted">Periksa koneksi internet, lalu coba lagi.</p></header>' +
       '<section class="grid"><article class="card card--red"><div class="form-actions">' +
-      '<button class="btn" type="button" data-action="retry">Coba lagi</button></div></article></section>';
+      '<button class="btn" type="button" data-action="retry">Retry</button></div></article></section>';
   }
   function viewLogin() {
-    return '<header class="page-head"><h1>Masuk</h1><p class="muted">Masuk untuk membuka DAYMARK.</p></header>' +
+    return '<header class="page-head"><h1>Log in</h1><p class="muted">Log in to open DAYMARK.</p></header>' +
       '<section class="grid"><article class="card card--lift"><form id="loginForm" class="form-grid" novalidate>' +
       '<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email"></label>' +
-      '<label class="field"><span>Kata sandi</span><input class="input" type="password" name="password" autocomplete="current-password"></label>' +
+      '<label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password"></label>' +
       '<p class="form-error" role="alert"></p>' +
-      '<div class="form-actions"><button class="btn" type="submit">Masuk</button></div>' +
+      '<div class="form-actions"><button class="btn" type="submit">Log in</button></div>' +
       '</form></article></section>';
   }
 
@@ -258,7 +261,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var password = f.password.value;
     var errs = [];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.push('Email tidak valid.');
-    if (!password) errs.push('Kata sandi wajib diisi.');
+    if (!password) errs.push('Password wajib diisi.');
     if (!sb) errs.push('Konfigurasi Supabase belum diisi.');
     if (!showErrors('loginForm', errs)) return;
     var res = await sb.auth.signInWithPassword({ email: email, password: password });
@@ -272,11 +275,11 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   }
 
   function syncStatusHTML() {
-    var status = sync.at ? 'Terakhir tersinkron: ' + fmtStamp(sync.at.toISOString()) + '.' : 'Belum ada sinkronisasi di sesi ini.';
+    var status = sync.at ? 'Last synced: ' + fmtStamp(sync.at.toISOString()) + '.' : 'Not synced in this session yet.';
     return '<p>' + status + '</p>' +
       '<p class="muted" style="font-size:14px;margin-top:8px">Data disimpan di akun kamu. Untuk melihat perubahan dari perangkat lain, muat ulang halaman.</p>' +
-      '<p style="margin-top:12px;font-size:14px">Masuk sebagai <strong>' + esc(session ? session.user.email : '-') + '</strong>.</p>' +
-      '<div class="form-actions" style="margin-top:14px"><button class="btn btn--ghost" type="button" data-action="logout">Keluar</button></div>';
+      '<p style="margin-top:12px;font-size:14px">Logged in as <strong>' + esc(session ? session.user.email : '-') + '</strong>.</p>' +
+      '<div class="form-actions" style="margin-top:14px"><button class="btn btn--ghost" type="button" data-action="logout">Log out</button></div>';
   }
 
   /* ---------- Notifikasi ---------- */
@@ -306,7 +309,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     if (!(await persist())) { data[key] = backup; return false; }
     ui.edit = null;
     render();
-    notify(editing ? 'Perubahan disimpan.' : ADD_MSG[kind]);
+    notify(editing ? 'Perubahan saved.' : ADD_MSG[kind]);
     return true;
   }
 
@@ -383,13 +386,13 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       .reduce(function (s, y) { return s + y.amount; }, 0);
   }
   function clientName(id) {
-    if (!id) return 'Tanpa klien';
+    if (!id) return 'No client';
     var c = data.clients.filter(function (x) { return x.id === id; })[0];
-    return c ? c.name : 'Klien tidak ditemukan';
+    return c ? c.name : 'Client not found';
   }
   function projectName(id) {
     var p = data.projects.filter(function (x) { return x.id === id; })[0];
-    return p ? p.name : 'Proyek tidak ditemukan';
+    return p ? p.name : 'Project not found';
   }
   function rentalState(r) {
     var end = addMonths(r.start, r.months);
@@ -398,9 +401,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     return { end: end, left: left, state: state };
   }
   function rentalChip(st) {
-    if (st.state === 'berakhir') return '<span class="chip st-berakhir">Sudah berakhir ' + fmtShort(st.end) + '</span>';
-    var label = st.state === 'segera' ? 'Segera berakhir' : 'Aktif';
-    return '<span class="chip st-' + st.state + '">' + label + ', sisa ' + st.left + ' hari</span>';
+    if (st.state === 'berakhir') return '<span class="chip st-berakhir">Expired ' + fmtShort(st.end) + '</span>';
+    var label = st.state === 'segera' ? 'Expiring soon' : 'Aktif';
+    return '<span class="chip st-' + st.state + '">' + label + ', sisa ' + st.left + ' days</span>';
   }
 
   /* ---------- State UI ---------- */
@@ -436,7 +439,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     try { localStorage.setItem('daymark-theme', p); } catch (e) {}
     applyTheme();
     var s = document.getElementById('themeStatus');
-    if (s) s.textContent = 'Tema diubah ke ' + ({ light: 'terang', dark: 'gelap', system: 'mengikuti sistem' })[p] + '.';
+    if (s) s.textContent = 'Theme set to ' + ({ light: 'light', dark: 'dark', system: 'follow system' })[p] + '.';
   }
   sysDark.addEventListener('change', applyTheme);
   $('#themeBtn').addEventListener('click', function () {
@@ -458,28 +461,28 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     }).join('');
   }
   function clientOpts(cur) {
-    return '<option value="">Tanpa klien</option>' + data.clients.map(function (c) {
+    return '<option value="">No client</option>' + data.clients.map(function (c) {
       return '<option value="' + c.id + '"' + (c.id === cur ? ' selected' : '') + '>' + esc(c.name) + '</option>';
     }).join('');
   }
   function confirmRow(kind, id) {
     return '<div class="confirm" role="group" aria-label="Konfirmasi hapus"><span>' + DEL_ASK[kind] + '</span>' +
-      '<button class="btn btn--sm" type="button" data-action="del-yes" data-kind="' + kind + '" data-id="' + id + '">Ya, hapus</button>' +
-      '<button class="btn btn--sm btn--ghost" type="button" data-action="del-no">Batal</button></div>';
+      '<button class="btn btn--sm" type="button" data-action="del-yes" data-kind="' + kind + '" data-id="' + id + '">Yes, delete</button>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-action="del-no">Cancel</button></div>';
   }
   function rowActions(kind, id) {
     if (ui.confirm === kind + ':' + id) return confirmRow(kind, id);
     var edit = EDITABLE[kind]
-      ? '<button class="btn btn--sm btn--ghost" type="button" data-action="edit" data-kind="' + kind + '" data-id="' + id + '">Ubah</button>' : '';
-    return edit + '<button class="btn btn--sm btn--ghost" type="button" data-action="del-ask" data-kind="' + kind + '" data-id="' + id + '">Hapus</button>';
+      ? '<button class="btn btn--sm btn--ghost" type="button" data-action="edit" data-kind="' + kind + '" data-id="' + id + '">' + (kind === 'e' ? 'Reschedule' : 'Edit') + '</button>' : '';
+    return edit + '<button class="btn btn--sm btn--ghost" type="button" data-action="del-ask" data-kind="' + kind + '" data-id="' + id + '">Delete</button>';
   }
   function formHead(kind, title) {
-    return (ui.edit && ui.edit.kind === kind ? 'Ubah ' : 'Tambah ') + title;
+    return (ui.edit && ui.edit.kind === kind ? 'Edit ' : 'Add ') + title;
   }
   function formButtons(kind, addLabel, editLabel) {
     var editing = ui.edit && ui.edit.kind === kind;
     return '<div class="form-actions"><button class="btn" type="submit">' + (editing ? editLabel : addLabel) + '</button>' +
-      (editing ? '<button class="btn btn--ghost" type="button" data-action="cancel-edit">Batal</button>' : '') + '</div>';
+      (editing ? '<button class="btn btn--ghost" type="button" data-action="cancel-edit">Cancel</button>' : '') + '</div>';
   }
   function editingRec(kind) {
     if (!ui.edit || ui.edit.kind !== kind) return null;
@@ -494,7 +497,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var priority = f.priority.value;
     var category = f.category.value;
     var errs = [];
-    if (!title) errs.push('Judul tugas wajib diisi.');
+    if (!title) errs.push('Task title wajib diisi.');
     else if (title.length > 120) errs.push('Judul maksimal 120 karakter.');
     if (deadline && !isDate(deadline)) errs.push('Format tenggat tidak valid.');
     if (!PRIORITIES[priority]) errs.push('Pilih prioritas.');
@@ -514,13 +517,13 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var late = !t.done && t.deadline && t.deadline < today;
     var chips =
       '<span class="chip k-' + t.category + '">' + CATEGORIES[t.category] + '</span>' +
-      '<span class="chip p-' + t.priority + '">Prioritas ' + PRIORITIES[t.priority].toLowerCase() + '</span>' +
+      '<span class="chip p-' + t.priority + '">Priority ' + PRIORITIES[t.priority].toLowerCase() + '</span>' +
       (t.deadline
-        ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Lewat tenggat: ' : 'Tenggat: ') + fmtShort(t.deadline) + '</span>'
-        : '<span class="chip">Tanpa tenggat</span>');
+        ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue: ' : 'Deadline: ') + fmtShort(t.deadline) + '</span>'
+        : '<span class="chip">No deadline</span>');
     return '<li class="item' + (t.done ? ' is-done' : '') + '">' +
       '<label class="check"><input type="checkbox" data-action="task-toggle" data-id="' + t.id + '"' + (t.done ? ' checked' : '') + '>' +
-      '<span class="sr-only">Tandai selesai: ' + esc(t.title) + '</span></label>' +
+      '<span class="sr-only">Mark done: ' + esc(t.title) + '</span></label>' +
       '<div class="item-body"><p class="item-title">' + esc(t.title) + '</p><div class="chips">' + chips + '</div></div>' +
       '<div class="item-actions">' + rowActions('t', t.id) + '</div></li>';
   }
@@ -538,29 +541,29 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
         ? emptyBox('Tidak ada tugas yang cocok dengan filter ini.')
         : '<ul class="list">' + list.map(function (t) { return taskItem(t, today); }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Tugas</h1>' +
+    return '<header class="page-head"><h1>Tasks</h1>' +
       '<p class="muted">' + (active ? 'Ada ' + active + ' tugas belum selesai.' : 'Tidak ada tugas yang belum selesai.') + '</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('t', 'tugas') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('t', 'task') + '</h2>' +
           '<form id="taskForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Judul tugas</span><input class="input" name="title" maxlength="120" value="' + esc(v.title) + '" placeholder="Contoh: Kumpulkan laporan praktikum"></label>' +
-            '<label class="field"><span>Tenggat (opsional)</span><input class="input" type="date" name="deadline" value="' + (v.deadline || '') + '"></label>' +
-            '<label class="field"><span>Prioritas</span><select class="input" name="priority">' + opts(PRIORITIES, v.priority) + '</select></label>' +
-            '<label class="field"><span>Kategori</span><select class="input" name="category">' + opts(CATEGORIES, v.category) + '</select></label>' +
+            '<label class="field"><span>Task title</span><input class="input" name="title" maxlength="120" value="' + esc(v.title) + '" placeholder="Contoh: Kumpulkan laporan praktikum"></label>' +
+            '<label class="field"><span>Deadline (optional)</span><input class="input" type="date" name="deadline" value="' + (v.deadline || '') + '"></label>' +
+            '<label class="field"><span>Priority</span><select class="input" name="priority">' + opts(PRIORITIES, v.priority) + '</select></label>' +
+            '<label class="field"><span>Category</span><select class="input" name="category">' + opts(CATEGORIES, v.category) + '</select></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('t', 'Simpan tugas', 'Simpan perubahan') +
+            formButtons('t', 'Save task', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar tugas</h2>' +
+        '<article class="card span-2"><h2>Task list</h2>' +
           '<div class="toolbar">' +
             '<label class="field"><span>Status</span><select class="input" data-filter="status">' +
-              '<option value="aktif"' + (f.status === 'aktif' ? ' selected' : '') + '>Belum selesai</option>' +
-              '<option value="selesai"' + (f.status === 'selesai' ? ' selected' : '') + '>Selesai</option>' +
-              '<option value="semua"' + (f.status === 'semua' ? ' selected' : '') + '>Semua</option></select></label>' +
-            '<label class="field"><span>Kategori</span><select class="input" data-filter="kategori">' +
-              '<option value="semua">Semua</option>' + opts(CATEGORIES, f.kategori) + '</select></label>' +
-            '<label class="field"><span>Urutkan</span><select class="input" data-filter="urut">' +
-              '<option value="tenggat"' + (f.urut === 'tenggat' ? ' selected' : '') + '>Tenggat terdekat</option>' +
-              '<option value="prioritas"' + (f.urut === 'prioritas' ? ' selected' : '') + '>Prioritas</option></select></label>' +
+              '<option value="aktif"' + (f.status === 'aktif' ? ' selected' : '') + '>Open</option>' +
+              '<option value="selesai"' + (f.status === 'selesai' ? ' selected' : '') + '>Done</option>' +
+              '<option value="semua"' + (f.status === 'semua' ? ' selected' : '') + '>All</option></select></label>' +
+            '<label class="field"><span>Category</span><select class="input" data-filter="kategori">' +
+              '<option value="semua">All</option>' + opts(CATEGORIES, f.kategori) + '</select></label>' +
+            '<label class="field"><span>Sort</span><select class="input" data-filter="urut">' +
+              '<option value="tenggat"' + (f.urut === 'tenggat' ? ' selected' : '') + '>Nearest deadline</option>' +
+              '<option value="prioritas"' + (f.urut === 'prioritas' ? ' selected' : '') + '>Priority</option></select></label>' +
           '</div>' + listHTML +
         '</article>' +
       '</section>';
@@ -582,11 +585,12 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
 
   function eventItem(e) {
     return '<li class="item"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p>' +
-      '<div class="chips"><span class="chip k-hima">' + (e.time ? 'Pukul ' + e.time + ' WITA' : 'Seharian') + '</span></div></div>' +
+      '<div class="chips"><span class="chip k-hima">' + (e.time ? 'At ' + e.time + ' WITA' : 'All day') + '</span></div></div>' +
       '<div class="item-actions">' + rowActions('e', e.id) + '</div></li>';
   }
 
   function viewKalender() {
+    var ev = editingRec('e') || {};
     var today = todayStr();
     var ms = parseDay(ui.month);
     var y = ms.getFullYear(), mo = ms.getMonth();
@@ -616,21 +620,21 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       agendaBody = '';
       if (evs.length) agendaBody += '<p class="section-label">Agenda</p><ul class="list">' + evs.map(eventItem).join('') + '</ul>';
       if (tks.length) {
-        agendaBody += '<p class="section-label">Tenggat tugas</p><ul class="list">' + tks.map(function (t) {
+        agendaBody += '<p class="section-label">Task deadlines</p><ul class="list">' + tks.map(function (t) {
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(t.title) + '</p><div class="chips">' +
             '<span class="chip k-' + t.category + '">' + CATEGORIES[t.category] + '</span>' +
-            '<span class="chip">' + (t.done ? 'Selesai' : 'Belum selesai') + '</span></div></div></li>';
+            '<span class="chip">' + (t.done ? 'Done' : 'Open') + '</span></div></div></li>';
         }).join('') + '</ul>';
       }
     }
 
-    return '<header class="page-head"><h1>Kalender</h1>' +
-      '<p class="muted">Pilih tanggal untuk melihat agenda. Tenggat tugas tampil otomatis.</p></header>' +
+    return '<header class="page-head"><h1>Calendar</h1>' +
+      '<p class="muted">Pilih tanggal untuk melihat agenda. Task deadlines tampil otomatis.</p></header>' +
       '<section class="grid">' +
         '<article class="card span-2">' +
           '<div class="cal-head"><div class="cal-nav">' +
             '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-prev" aria-label="Bulan sebelumnya">‹</button>' +
-            '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-today">Hari ini</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-today">Today</button>' +
             '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-next" aria-label="Bulan berikutnya">›</button></div>' +
             '<h2>' + monthTitle + '</h2></div>' +
           '<div class="cal-grid" role="group" aria-label="Kalender bulan">' +
@@ -644,13 +648,13 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
           '<h2>' + fmtLong(ui.selected) + '</h2>' +
           '<button class="btn btn--ghost btn--sm" type="button" data-action="day-next" aria-label="Hari berikutnya">›</button>' +
         '</div>' + agendaBody + '</article>' +
-        '<article class="card card--lift"><h2>Tambah agenda</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('e', 'agenda') + '</h2>' +
           '<form id="eventForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Judul</span><input class="input" name="title" maxlength="120" placeholder="Contoh: Rapat HIMA"></label>' +
-            '<label class="field"><span>Tanggal</span><input class="input" type="date" name="date" value="' + ui.selected + '"></label>' +
-            '<label class="field"><span>Jam (opsional)</span><input class="input" type="time" name="time"></label>' +
+            '<label class="field"><span>Title</span><input class="input" name="title" maxlength="120" value="' + esc(ev.title || '') + '" placeholder="Contoh: Rapat HIMA"></label>' +
+            '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + (ev.date || ui.selected) + '"></label>' +
+            '<label class="field"><span>Time (optional)</span><input class="input" type="time" name="time" value="' + esc(ev.time || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            '<div class="form-actions"><button class="btn" type="submit">Simpan agenda</button></div>' +
+            '' + formButtons('e', 'Save agenda', 'Save reschedule') + '' +
           '</form></article>' +
       '</section>';
   }
@@ -689,33 +693,33 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : '<ul class="list">' + list.map(function (x) {
           var sign = x.type === 'masuk' ? '+ ' : '− ';
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(x.note || TX_CAT[x.category]) + '</p>' +
-            '<div class="chips"><span class="chip t-' + x.type + '">' + (x.type === 'masuk' ? 'Masuk' : 'Keluar') + '</span>' +
+            '<div class="chips"><span class="chip t-' + x.type + '">' + (x.type === 'masuk' ? 'Income' : 'Expense') + '</span>' +
             '<span class="chip k-' + x.category + '">' + TX_CAT[x.category] + '</span>' +
             '<span class="chip">' + fmtShort(x.date) + '</span></div></div>' +
             '<p class="amount">' + sign + fmtRp(x.amount) + '</p>' +
             '<div class="item-actions">' + rowActions('x', x.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Keuangan</h1>' +
+    return '<header class="page-head"><h1>Finance</h1>' +
       '<p class="muted">Catat pemasukan dan pengeluaran. Angka dalam rupiah (IDR).</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--butter"><h2>Saldo ' + label + '</h2><p class="big">' + fmtRp(saldo) + '</p></article>' +
-        '<article class="card card--mint"><h2>Pemasukan</h2><p class="big">' + fmtRp(masuk) + '</p></article>' +
-        '<article class="card card--red"><h2>Pengeluaran</h2><p class="big">' + fmtRp(keluar) + '</p></article>' +
-        '<article class="card card--lift"><h2>' + formHead('x', 'transaksi') + '</h2>' +
+        '<article class="card card--butter"><h2>Balance ' + label + '</h2><p class="big">' + fmtRp(saldo) + '</p></article>' +
+        '<article class="card card--mint"><h2>Income</h2><p class="big">' + fmtRp(masuk) + '</p></article>' +
+        '<article class="card card--red"><h2>Expenses</h2><p class="big">' + fmtRp(keluar) + '</p></article>' +
+        '<article class="card card--lift"><h2>' + formHead('x', 'transaction') + '</h2>' +
           '<form id="txForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Jenis</span><select class="input" name="type">' +
-              '<option value="keluar"' + (v.type === 'keluar' ? ' selected' : '') + '>Pengeluaran</option>' +
-              '<option value="masuk"' + (v.type === 'masuk' ? ' selected' : '') + '>Pemasukan</option></select></label>' +
-            '<label class="field"><span>Nominal (Rp)</span><input class="input" name="amount" inputmode="numeric" value="' + esc(v.amount) + '" placeholder="Contoh: 150000"></label>' +
-            '<label class="field"><span>Tanggal</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
-            '<label class="field"><span>Kategori</span><select class="input" name="category">' + opts(TX_CAT, v.category) + '</select></label>' +
-            '<label class="field"><span>Catatan (opsional)</span><input class="input" name="note" maxlength="120" value="' + esc(v.note || '') + '"></label>' +
+            '<label class="field"><span>Type</span><select class="input" name="type">' +
+              '<option value="keluar"' + (v.type === 'keluar' ? ' selected' : '') + '>Expense</option>' +
+              '<option value="masuk"' + (v.type === 'masuk' ? ' selected' : '') + '>Income</option></select></label>' +
+            '<label class="field"><span>Amount (Rp)</span><input class="input" name="amount" inputmode="numeric" value="' + esc(v.amount) + '" placeholder="Contoh: 150000"></label>' +
+            '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
+            '<label class="field"><span>Category</span><select class="input" name="category">' + opts(TX_CAT, v.category) + '</select></label>' +
+            '<label class="field"><span>Note (optional)</span><input class="input" name="note" maxlength="120" value="' + esc(v.note || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('x', 'Catat transaksi', 'Simpan perubahan') +
+            formButtons('x', 'Record transaction', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Riwayat transaksi</h2>' +
-          '<div class="toolbar"><label class="field"><span>Bulan</span>' +
+        '<article class="card span-2"><h2>Transaction history</h2>' +
+          '<div class="toolbar"><label class="field"><span>Month</span>' +
             '<input class="input" type="month" data-filter="finMonth" value="' + month + '"></label></div>' +
           listHTML + '</article>' +
       '</section>';
@@ -728,7 +732,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var nilai = f.nilai.value;
     var semester = f.semester.value.trim();
     var errs = [];
-    if (!name) errs.push('Nama mata kuliah wajib diisi.');
+    if (!name) errs.push('Course name wajib diisi.');
     else if (name.length > 80) errs.push('Nama maksimal 80 karakter.');
     if (!Number.isInteger(sks) || sks < 1 || sks > 6) errs.push('SKS harus angka bulat 1 sampai 6.');
     if (nilai && GRADE_POINTS[nilai] === undefined) errs.push('Pilih nilai yang valid.');
@@ -742,7 +746,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var x = ipk();
     var editing = editingRec('c');
     var v = editing || { name: '', sks: 3, nilai: '', semester: '' };
-    var gradeOpts = '<option value="">Belum ada nilai</option>' + Object.keys(GRADE_POINTS).map(function (g) {
+    var gradeOpts = '<option value="">No grade yet</option>' + Object.keys(GRADE_POINTS).map(function (g) {
       return '<option value="' + g + '"' + (g === v.nilai ? ' selected' : '') + '>' + g + '</option>';
     }).join('');
     var sksOpts = [1, 2, 3, 4, 5, 6].map(function (n) {
@@ -754,28 +758,28 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : '<ul class="list">' + data.courses.map(function (c) {
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(c.name) + '</p>' +
             '<div class="chips"><span class="chip">' + c.sks + ' SKS</span>' +
-            '<span class="chip">' + (c.nilai ? 'Nilai ' + c.nilai : 'Belum ada nilai') + '</span>' +
+            '<span class="chip">' + (c.nilai ? 'Grade ' + c.nilai : 'No grade yet') + '</span>' +
             (c.semester ? '<span class="chip">' + esc(c.semester) + '</span>' : '') + '</div></div>' +
             '<div class="item-actions">' + rowActions('c', c.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Akademik</h1>' +
-      '<p class="muted">Daftar mata kuliah, SKS, dan nilai.</p></header>' +
+    return '<header class="page-head"><h1>Academic</h1>' +
+      '<p class="muted">Course list, SKS, dan nilai.</p></header>' +
       '<section class="grid">' +
         '<article class="card card--butter"><h2>Total SKS</h2><p class="big">' + totalSks + '</p></article>' +
         '<article class="card card--blue"><h2>IPK</h2>' +
           '<p class="big">' + (x === null ? '—' : fmtIpk(x)) + '</p>' +
           '<p style="margin-top:8px;font-size:14px">' + (x === null ? 'Isi nilai mata kuliah untuk menghitung IPK.' : 'Dihitung dari mata kuliah yang sudah ada nilainya.') + '</p></article>' +
-        '<article class="card card--lift"><h2>' + formHead('c', 'mata kuliah') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('c', 'course') + '</h2>' +
           '<form id="courseForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama mata kuliah</span><input class="input" name="name" maxlength="80" value="' + esc(v.name) + '" placeholder="Contoh: Basis Data"></label>' +
+            '<label class="field"><span>Course name</span><input class="input" name="name" maxlength="80" value="' + esc(v.name) + '" placeholder="Contoh: Basis Data"></label>' +
             '<label class="field"><span>SKS</span><select class="input" name="sks">' + sksOpts + '</select></label>' +
-            '<label class="field"><span>Nilai</span><select class="input" name="nilai">' + gradeOpts + '</select></label>' +
-            '<label class="field"><span>Semester (opsional)</span><input class="input" name="semester" maxlength="30" value="' + esc(v.semester || '') + '" placeholder="Contoh: Ganjil 2026/2027"></label>' +
+            '<label class="field"><span>Grade</span><select class="input" name="nilai">' + gradeOpts + '</select></label>' +
+            '<label class="field"><span>Semester (optional)</span><input class="input" name="semester" maxlength="30" value="' + esc(v.semester || '') + '" placeholder="Contoh: Ganjil 2026/2027"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('c', 'Simpan mata kuliah', 'Simpan perubahan') +
+            formButtons('c', 'Save course', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar mata kuliah</h2>' + listHTML + '</article>' +
+        '<article class="card span-2"><h2>Course list</h2>' + listHTML + '</article>' +
       '</section>';
   }
 
@@ -788,7 +792,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     if (!title) errs.push('Judul tujuan wajib diisi.');
     else if (title.length > 120) errs.push('Judul maksimal 120 karakter.');
     if (target && !isDate(target)) errs.push('Format tanggal target tidak valid.');
-    if (!Number.isInteger(raw) || raw < 0 || raw > 100) errs.push('Progres harus angka bulat 0 sampai 100.');
+    if (!Number.isInteger(raw) || raw < 0 || raw > 100) errs.push('Progress harus angka bulat 0 sampai 100.');
     if (!showErrors('goalForm', errs)) return;
     commit('g', { title: title, target: target, progress: raw });
   }
@@ -796,7 +800,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   function submitHabit(f) {
     var name = f.name.value.trim();
     var errs = [];
-    if (!name) errs.push('Nama kebiasaan wajib diisi.');
+    if (!name) errs.push('Habit name wajib diisi.');
     else if (name.length > 80) errs.push('Nama maksimal 80 karakter.');
     if (!showErrors('habitForm', errs)) return;
     commit('h', { name: name, dates: [] });
@@ -826,9 +830,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : '<ul class="list">' + data.goals.map(function (g) {
           var p = Math.max(0, Math.min(100, Number(g.progress) || 0));
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(g.title) + '</p>' +
-            '<div class="chips"><span class="chip">' + p + '% tercapai</span>' +
+            '<div class="chips"><span class="chip">' + p + '% done</span>' +
             (g.target ? '<span class="chip">Target: ' + fmtShort(g.target) + '</span>' : '') + '</div>' +
-            '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" aria-label="Progres ' + esc(g.title) + '"><span style="--p:' + p + '%"></span></div></div>' +
+            '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" aria-label="Progress ' + esc(g.title) + '"><span style="--p:' + p + '%"></span></div></div>' +
             '<div class="item-actions">' + rowActions('g', g.id) + '</div></li>';
         }).join('') + '</ul>';
 
@@ -837,32 +841,32 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : '<ul class="list">' + data.habits.map(function (h) {
           var done = (h.dates || []).indexOf(today) >= 0;
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(h.name) + '</p>' +
-            '<div class="chips"><span class="chip">Rantai: ' + streak(h) + ' hari</span></div></div>' +
+            '<div class="chips"><span class="chip">Streak: ' + streak(h) + ' days</span></div></div>' +
             '<div class="item-actions">' +
               '<button class="btn btn--sm ' + (done ? 'btn--on' : 'btn--ghost') + '" type="button" data-action="habit-toggle" data-id="' + h.id + '" aria-pressed="' + done + '">' +
-                (done ? 'Sudah hari ini ✓' : 'Tandai hari ini') + '</button>' +
+                (done ? 'Done today ✓' : 'Mark today') + '</button>' +
               rowActions('h', h.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Tujuan & Kebiasaan</h1>' +
+    return '<header class="page-head"><h1>Goals & Habits</h1>' +
       '<p class="muted">Pantau tujuan jangka panjang dan kebiasaan harian.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('g', 'tujuan') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('g', 'goal') + '</h2>' +
           '<form id="goalForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Tujuan</span><input class="input" name="title" maxlength="120" value="' + esc(vg.title) + '" placeholder="Contoh: Lulus semester dengan IPK 3,5"></label>' +
-            '<label class="field"><span>Target tanggal (opsional)</span><input class="input" type="date" name="target" value="' + (vg.target || '') + '"></label>' +
-            '<label class="field"><span>Progres (%)</span><input class="input" type="number" name="progress" min="0" max="100" step="1" value="' + vg.progress + '"></label>' +
+            '<label class="field"><span>Goal</span><input class="input" name="title" maxlength="120" value="' + esc(vg.title) + '" placeholder="Contoh: Lulus semester dengan IPK 3,5"></label>' +
+            '<label class="field"><span>Target date (optional)</span><input class="input" type="date" name="target" value="' + (vg.target || '') + '"></label>' +
+            '<label class="field"><span>Progress (%)</span><input class="input" type="number" name="progress" min="0" max="100" step="1" value="' + vg.progress + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('g', 'Simpan tujuan', 'Simpan perubahan') +
+            formButtons('g', 'Save goal', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Tujuan</h2>' + goalsHTML + '</article>' +
-        '<article class="card card--lift"><h2>Tambah kebiasaan</h2>' +
+        '<article class="card span-2"><h2>Goals</h2>' + goalsHTML + '</article>' +
+        '<article class="card card--lift"><h2>Add habit</h2>' +
           '<form id="habitForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama kebiasaan</span><input class="input" name="name" maxlength="80" placeholder="Contoh: Baca 20 menit"></label>' +
+            '<label class="field"><span>Habit name</span><input class="input" name="name" maxlength="80" placeholder="Contoh: Baca 20 menit"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            '<div class="form-actions"><button class="btn" type="submit">Simpan kebiasaan</button></div>' +
+            '<div class="form-actions"><button class="btn" type="submit">Save habit</button></div>' +
           '</form></article>' +
-        '<article class="card span-2"><h2>Kebiasaan</h2>' + habitsHTML + '</article>' +
+        '<article class="card span-2"><h2>Habits</h2>' + habitsHTML + '</article>' +
       '</section>';
   }
 
@@ -873,7 +877,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var deadline = f.deadline.value;
     var status = f.status.value;
     var errs = [];
-    if (!name) errs.push('Nama program wajib diisi.');
+    if (!name) errs.push('Program name wajib diisi.');
     else if (name.length > 120) errs.push('Nama maksimal 120 karakter.');
     if (pj.length > 80) errs.push('Penanggung jawab maksimal 80 karakter.');
     if (deadline && !isDate(deadline)) errs.push('Format tenggat tidak valid.');
@@ -899,26 +903,26 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(p.name) + '</p><div class="chips">' +
             '<span class="chip st-' + p.status + '">' + PROG_STATUS[p.status] + '</span>' +
             (p.pj ? '<span class="chip">PJ: ' + esc(p.pj) + '</span>' : '') +
-            (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Lewat tenggat: ' : 'Tenggat: ') + fmtShort(p.deadline) + '</span>' : '') +
+            (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue: ' : 'Deadline: ') + fmtShort(p.deadline) + '</span>' : '') +
             '</div></div><div class="item-actions">' + rowActions('p', p.id) + '</div></li>';
         }).join('') + '</ul>';
 
     return '<header class="page-head"><h1>HIMA</h1>' +
       '<p class="muted">Pantau program kerja HIMA, penanggung jawab, dan tenggatnya.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--lav"><h2>Rencana</h2><p class="big">' + counts.rencana + '</p></article>' +
-        '<article class="card card--butter"><h2>Berjalan</h2><p class="big">' + counts.berjalan + '</p></article>' +
-        '<article class="card card--mint"><h2>Selesai</h2><p class="big">' + counts.selesai + '</p></article>' +
-        '<article class="card card--lift"><h2>' + formHead('p', 'program kerja') + '</h2>' +
+        '<article class="card card--lav"><h2>Planned</h2><p class="big">' + counts.rencana + '</p></article>' +
+        '<article class="card card--butter"><h2>In progress</h2><p class="big">' + counts.berjalan + '</p></article>' +
+        '<article class="card card--mint"><h2>Done</h2><p class="big">' + counts.selesai + '</p></article>' +
+        '<article class="card card--lift"><h2>' + formHead('p', 'work program') + '</h2>' +
           '<form id="programForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama program</span><input class="input" name="name" maxlength="120" value="' + esc(v.name) + '" placeholder="Contoh: Seminar akademik"></label>' +
-            '<label class="field"><span>Penanggung jawab (opsional)</span><input class="input" name="pj" maxlength="80" value="' + esc(v.pj || '') + '"></label>' +
-            '<label class="field"><span>Tenggat (opsional)</span><input class="input" type="date" name="deadline" value="' + (v.deadline || '') + '"></label>' +
+            '<label class="field"><span>Program name</span><input class="input" name="name" maxlength="120" value="' + esc(v.name) + '" placeholder="Contoh: Seminar akademik"></label>' +
+            '<label class="field"><span>PIC (optional)</span><input class="input" name="pj" maxlength="80" value="' + esc(v.pj || '') + '"></label>' +
+            '<label class="field"><span>Deadline (optional)</span><input class="input" type="date" name="deadline" value="' + (v.deadline || '') + '"></label>' +
             '<label class="field"><span>Status</span><select class="input" name="status">' + opts(PROG_STATUS, v.status) + '</select></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('p', 'Simpan program', 'Simpan perubahan') +
+            formButtons('p', 'Save program', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Program kerja</h2>' + listHTML + '</article>' +
+        '<article class="card span-2"><h2>Work programs</h2>' + listHTML + '</article>' +
       '</section>';
   }
 
@@ -933,8 +937,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     if (!LETTER_TYPE[type]) errs.push('Pilih jenis surat.');
     if (number.length > 60) errs.push('Nomor surat maksimal 60 karakter.');
     if (!isDate(date)) errs.push('Pilih tanggal surat.');
-    if (!subject) errs.push('Perihal wajib diisi.');
-    else if (subject.length > 120) errs.push('Perihal maksimal 120 karakter.');
+    if (!subject) errs.push('Subject wajib diisi.');
+    else if (subject.length > 120) errs.push('Subject maksimal 120 karakter.');
     if (party.length > 80) errs.push('Pihak maksimal 80 karakter.');
     if (!showErrors('letterForm', errs)) return;
     commit('s', { type: type, number: number, date: date, subject: subject, party: party });
@@ -954,31 +958,31 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(s.subject) + '</p><div class="chips">' +
             '<span class="chip t-' + s.type + '">' + LETTER_TYPE[s.type] + '</span>' +
             (s.number ? '<span class="chip">No. ' + esc(s.number) + '</span>' : '') +
-            (s.party ? '<span class="chip">' + (s.type === 'masuk' ? 'Dari: ' : 'Kepada: ') + esc(s.party) + '</span>' : '') +
+            (s.party ? '<span class="chip">' + (s.type === 'masuk' ? 'From: ' : 'To: ') + esc(s.party) + '</span>' : '') +
             '<span class="chip">' + fmtShort(s.date) + '</span></div></div>' +
             '<div class="item-actions">' + rowActions('s', s.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Sekretariat</h1>' +
-      '<p class="muted">Arsip surat masuk dan keluar HIMA.</p></header>' +
+    return '<header class="page-head"><h1>Secretariat</h1>' +
+      '<p class="muted">Letter archive masuk dan keluar HIMA.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--mint"><h2>Surat masuk</h2><p class="big">' + masuk + '</p></article>' +
-        '<article class="card card--red"><h2>Surat keluar</h2><p class="big">' + keluar + '</p></article>' +
-        '<article class="card card--lift"><h2>' + formHead('s', 'surat') + '</h2>' +
+        '<article class="card card--mint"><h2>Incoming letter</h2><p class="big">' + masuk + '</p></article>' +
+        '<article class="card card--red"><h2>Outgoing letter</h2><p class="big">' + keluar + '</p></article>' +
+        '<article class="card card--lift"><h2>' + formHead('s', 'letter') + '</h2>' +
           '<form id="letterForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Jenis</span><select class="input" name="type">' + opts(LETTER_TYPE, v.type) + '</select></label>' +
-            '<label class="field"><span>Nomor surat (opsional)</span><input class="input" name="number" maxlength="60" value="' + esc(v.number || '') + '" placeholder="Contoh: 012/HIMA/XII/2026"></label>' +
-            '<label class="field"><span>Tanggal</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
-            '<label class="field"><span>Perihal</span><input class="input" name="subject" maxlength="120" value="' + esc(v.subject) + '"></label>' +
-            '<label class="field"><span>Pihak (pengirim atau tujuan, opsional)</span><input class="input" name="party" maxlength="80" value="' + esc(v.party || '') + '"></label>' +
+            '<label class="field"><span>Type</span><select class="input" name="type">' + opts(LETTER_TYPE, v.type) + '</select></label>' +
+            '<label class="field"><span>Letter no. (optional)</span><input class="input" name="number" maxlength="60" value="' + esc(v.number || '') + '" placeholder="Contoh: 012/HIMA/XII/2026"></label>' +
+            '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
+            '<label class="field"><span>Subject</span><input class="input" name="subject" maxlength="120" value="' + esc(v.subject) + '"></label>' +
+            '<label class="field"><span>Party (sender or recipient, optional)</span><input class="input" name="party" maxlength="80" value="' + esc(v.party || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('s', 'Simpan surat', 'Simpan perubahan') +
+            formButtons('s', 'Save letter', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Arsip surat</h2>' +
-          '<div class="toolbar"><label class="field"><span>Jenis</span><select class="input" data-filter="letterType">' +
-            '<option value="semua"' + (ui.letterType === 'semua' ? ' selected' : '') + '>Semua</option>' +
-            '<option value="masuk"' + (ui.letterType === 'masuk' ? ' selected' : '') + '>Surat masuk</option>' +
-            '<option value="keluar"' + (ui.letterType === 'keluar' ? ' selected' : '') + '>Surat keluar</option></select></label></div>' +
+        '<article class="card span-2"><h2>Letter archive</h2>' +
+          '<div class="toolbar"><label class="field"><span>Type</span><select class="input" data-filter="letterType">' +
+            '<option value="semua"' + (ui.letterType === 'semua' ? ' selected' : '') + '>All</option>' +
+            '<option value="masuk"' + (ui.letterType === 'masuk' ? ' selected' : '') + '>Incoming letter</option>' +
+            '<option value="keluar"' + (ui.letterType === 'keluar' ? ' selected' : '') + '>Outgoing letter</option></select></label></div>' +
           listHTML + '</article>' +
       '</section>';
   }
@@ -1018,23 +1022,23 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
             '<div class="item-actions">' + rowActions('n', n.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Notulen & Catatan</h1>' +
+    return '<header class="page-head"><h1>Meeting Notes</h1>' +
       '<p class="muted">Simpan notulen rapat dan catatan penting.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('n', 'notulen atau catatan') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('n', 'note') + '</h2>' +
           '<form id="noteForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Jenis</span><select class="input" name="type">' + opts(NOTE_TYPE, v.type) + '</select></label>' +
-            '<label class="field"><span>Judul</span><input class="input" name="title" maxlength="120" value="' + esc(v.title) + '" placeholder="Contoh: Rapat koordinasi divisi"></label>' +
-            '<label class="field"><span>Tanggal</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
-            '<label class="field"><span>Peserta (opsional)</span><input class="input" name="attendees" maxlength="200" value="' + esc(v.attendees || '') + '"></label>' +
-            '<label class="field"><span>Isi</span><textarea class="input" name="body" maxlength="5000" placeholder="Tulis isi rapat atau catatan">' + esc(v.body || '') + '</textarea></label>' +
+            '<label class="field"><span>Type</span><select class="input" name="type">' + opts(NOTE_TYPE, v.type) + '</select></label>' +
+            '<label class="field"><span>Title</span><input class="input" name="title" maxlength="120" value="' + esc(v.title) + '" placeholder="Contoh: Rapat koordinasi divisi"></label>' +
+            '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
+            '<label class="field"><span>Attendees (optional)</span><input class="input" name="attendees" maxlength="200" value="' + esc(v.attendees || '') + '"></label>' +
+            '<label class="field"><span>Content</span><textarea class="input" name="body" maxlength="5000" placeholder="Write the minutes or note">' + esc(v.body || '') + '</textarea></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('n', 'Simpan', 'Simpan perubahan') +
+            formButtons('n', 'Save note', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar</h2>' +
-          '<div class="toolbar"><label class="field"><span>Jenis</span><select class="input" data-filter="noteType">' +
-            '<option value="semua"' + (ui.noteType === 'semua' ? ' selected' : '') + '>Semua</option>' +
-            '<option value="notulen"' + (ui.noteType === 'notulen' ? ' selected' : '') + '>Notulen rapat</option>' +
+        '<article class="card span-2"><h2>List</h2>' +
+          '<div class="toolbar"><label class="field"><span>Type</span><select class="input" data-filter="noteType">' +
+            '<option value="semua"' + (ui.noteType === 'semua' ? ' selected' : '') + '>All</option>' +
+            '<option value="notulen"' + (ui.noteType === 'notulen' ? ' selected' : '') + '>Meeting minutes</option>' +
             '<option value="catatan"' + (ui.noteType === 'catatan' ? ' selected' : '') + '>Catatan</option></select></label></div>' +
           listHTML + '</article>' +
       '</section>';
@@ -1064,7 +1068,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var v = editing || { name: '', org: '', phone: '', email: '', note: '' };
 
     var listHTML = !sorted.length
-      ? emptyBox('Belum ada kontak. Simpan kontak penting seperti dosen, sekretariat, atau klien bot.')
+      ? emptyBox('Belum ada kontak. Save contact penting seperti dosen, sekretariat, atau klien bot.')
       : '<ul class="list">' + sorted.map(function (k) {
           var search = (k.name + ' ' + (k.org || '') + ' ' + (k.note || '')).toLowerCase();
           return '<li class="item" data-searchable data-search="' + esc(search) + '"><div class="item-body"><p class="item-title">' + esc(k.name) + '</p><div class="chips">' +
@@ -1075,22 +1079,22 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
             '<div class="item-actions">' + rowActions('k', k.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Kontak</h1>' +
+    return '<header class="page-head"><h1>Contacts</h1>' +
       '<p class="muted">Nomor dan email penting, dalam satu tempat.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('k', 'kontak') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('k', 'contact') + '</h2>' +
           '<form id="contactForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama</span><input class="input" name="name" maxlength="80" value="' + esc(v.name) + '"></label>' +
-            '<label class="field"><span>Organisasi atau peran (opsional)</span><input class="input" name="org" maxlength="80" value="' + esc(v.org || '') + '" placeholder="Contoh: Sekretariat fakultas"></label>' +
-            '<label class="field"><span>Telepon (opsional)</span><input class="input" type="tel" name="phone" maxlength="20" value="' + esc(v.phone || '') + '" placeholder="Contoh: 0812 3456 7890"></label>' +
+            '<label class="field"><span>Name</span><input class="input" name="name" maxlength="80" value="' + esc(v.name) + '"></label>' +
+            '<label class="field"><span>Organization or role (optional)</span><input class="input" name="org" maxlength="80" value="' + esc(v.org || '') + '" placeholder="Contoh: Sekretariat fakultas"></label>' +
+            '<label class="field"><span>Phone (optional)</span><input class="input" type="tel" name="phone" maxlength="20" value="' + esc(v.phone || '') + '" placeholder="Contoh: 0812 3456 7890"></label>' +
             '<label class="field"><span>Email (opsional)</span><input class="input" type="email" name="email" maxlength="120" value="' + esc(v.email || '') + '"></label>' +
-            '<label class="field"><span>Catatan (opsional)</span><input class="input" name="note" maxlength="200" value="' + esc(v.note || '') + '"></label>' +
+            '<label class="field"><span>Note (optional)</span><input class="input" name="note" maxlength="200" value="' + esc(v.note || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('k', 'Simpan kontak', 'Simpan perubahan') +
+            formButtons('k', 'Save contact', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar kontak</h2>' +
-          '<div class="toolbar"><label class="field"><span>Cari</span>' +
-            '<input class="input" type="search" data-search-input placeholder="Cari nama, organisasi, atau catatan"></label></div>' +
+        '<article class="card span-2"><h2>Contact list</h2>' +
+          '<div class="toolbar"><label class="field"><span>Search</span>' +
+            '<input class="input" type="search" data-search-input placeholder="Search name, org, or note"></label></div>' +
           listHTML + '</article>' +
       '</section>';
   }
@@ -1101,7 +1105,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var contact = f.contact.value.trim();
     var note = f.note.value.trim();
     var errs = [];
-    if (!name) errs.push('Nama klien wajib diisi.');
+    if (!name) errs.push('Client name wajib diisi.');
     else if (name.length > 80) errs.push('Nama maksimal 80 karakter.');
     if (contact.length > 80) errs.push('Kontak maksimal 80 karakter.');
     if (note.length > 200) errs.push('Catatan maksimal 200 karakter.');
@@ -1116,9 +1120,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var fee = parseRp(f.fee.value);
     var deadline = f.deadline.value;
     var errs = [];
-    if (!name) errs.push('Nama proyek wajib diisi.');
+    if (!name) errs.push('Project name wajib diisi.');
     else if (name.length > 120) errs.push('Nama maksimal 120 karakter.');
-    if (clientId && !data.clients.some(function (c) { return c.id === clientId; })) errs.push('Klien tidak ditemukan.');
+    if (clientId && !data.clients.some(function (c) { return c.id === clientId; })) errs.push('Client not found.');
     if (!PROJ_STATUS[status]) errs.push('Pilih status proyek.');
     if (!(fee > 0) || fee > 1e12) errs.push('Biaya harus angka lebih dari nol (tanpa desimal).');
     if (deadline && !isDate(deadline)) errs.push('Format tenggat tidak valid.');
@@ -1134,7 +1138,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var editing = ui.edit && ui.edit.kind === 'y' ? ui.edit.id : null;
     var errs = [];
     var project = data.projects.filter(function (p) { return p.id === projectId; })[0];
-    if (!project) errs.push('Pilih proyek.');
+    if (!project) errs.push('Select project.');
     if (!(amount > 0) || amount > 1e12) errs.push('Nominal harus angka lebih dari nol (tanpa desimal).');
     if (!isDate(date)) errs.push('Pilih tanggal pembayaran.');
     if (note.length > 120) errs.push('Catatan maksimal 120 karakter.');
@@ -1171,22 +1175,22 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
               '<span class="chip">' + esc(clientName(p.clientId)) + '</span>' +
               '<span class="chip st-' + p.status + '">' + PROJ_STATUS[p.status] + '</span>' +
               '<span class="chip">Biaya: ' + fmtRp(p.fee) + '</span>' +
-              '<span class="chip ' + (sisa === 0 ? 'st-lunas' : 'st-belum') + '">' + (sisa === 0 ? 'Lunas' : 'Sisa: ' + fmtRp(sisa)) + '</span>' +
-              (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">Tenggat: ' + fmtShort(p.deadline) + '</span>' : '') +
+              '<span class="chip ' + (sisa === 0 ? 'st-lunas' : 'st-belum') + '">' + (sisa === 0 ? 'Paid' : 'Remaining: ' + fmtRp(sisa)) + '</span>' +
+              (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">Deadline: ' + fmtShort(p.deadline) + '</span>' : '') +
               '</div></div><div class="item-actions">' + rowActions('j', p.id) + '</div></li>';
           }).join('') + '</ul>';
       body = '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('j', 'proyek') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('j', 'project') + '</h2>' +
           '<form id="projectForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama proyek</span><input class="input" name="name" maxlength="120" value="' + esc(pe.name) + '" placeholder="Contoh: Bot pemesanan toko X"></label>' +
-            '<label class="field"><span>Klien</span><select class="input" name="client">' + clientOpts(pe.clientId) + '</select></label>' +
+            '<label class="field"><span>Project name</span><input class="input" name="name" maxlength="120" value="' + esc(pe.name) + '" placeholder="Contoh: Bot pemesanan toko X"></label>' +
+            '<label class="field"><span>Client</span><select class="input" name="client">' + clientOpts(pe.clientId) + '</select></label>' +
             '<label class="field"><span>Status</span><select class="input" name="status">' + opts(PROJ_STATUS, pe.status) + '</select></label>' +
-            '<label class="field"><span>Biaya (Rp)</span><input class="input" name="fee" inputmode="numeric" value="' + (pe.fee ? esc(pe.fee) : '') + '" placeholder="Contoh: 1500000"></label>' +
-            '<label class="field"><span>Tenggat (opsional)</span><input class="input" type="date" name="deadline" value="' + (pe.deadline || '') + '"></label>' +
+            '<label class="field"><span>Fee (Rp)</span><input class="input" name="fee" inputmode="numeric" value="' + (pe.fee ? esc(pe.fee) : '') + '" placeholder="Contoh: 1500000"></label>' +
+            '<label class="field"><span>Deadline (optional)</span><input class="input" type="date" name="deadline" value="' + (pe.deadline || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('j', 'Simpan proyek', 'Simpan perubahan') +
+            formButtons('j', 'Save project', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar proyek</h2>' + pListHTML + '</article></section>';
+        '<article class="card span-2"><h2>Project list</h2>' + pListHTML + '</article></section>';
     } else if (tab === 'klien') {
       var ce = editingRec('l') || { name: '', contact: '', note: '' };
       var cList = data.clients.slice().sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
@@ -1202,15 +1206,15 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
               '<div class="item-actions">' + rowActions('l', c.id) + '</div></li>';
           }).join('') + '</ul>';
       body = '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('l', 'klien') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('l', 'client') + '</h2>' +
           '<form id="clientForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama klien</span><input class="input" name="name" maxlength="80" value="' + esc(ce.name) + '"></label>' +
-            '<label class="field"><span>Kontak (opsional)</span><input class="input" name="contact" maxlength="80" value="' + esc(ce.contact || '') + '" placeholder="Nomor WhatsApp atau email"></label>' +
-            '<label class="field"><span>Catatan (opsional)</span><input class="input" name="note" maxlength="200" value="' + esc(ce.note || '') + '"></label>' +
+            '<label class="field"><span>Client name</span><input class="input" name="name" maxlength="80" value="' + esc(ce.name) + '"></label>' +
+            '<label class="field"><span>Contact (optional)</span><input class="input" name="contact" maxlength="80" value="' + esc(ce.contact || '') + '" placeholder="WhatsApp number or email"></label>' +
+            '<label class="field"><span>Note (optional)</span><input class="input" name="note" maxlength="200" value="' + esc(ce.note || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('l', 'Simpan klien', 'Simpan perubahan') +
+            formButtons('l', 'Save client', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar klien</h2>' + cListHTML + '</article></section>';
+        '<article class="card span-2"><h2>Client list</h2>' + cListHTML + '</article></section>';
     } else if (tab === 'pembayaran') {
       var ye = editingRec('y') || { projectId: '', amount: '', date: todayStr(), note: '' };
       var yList = data.payments.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
@@ -1224,23 +1228,23 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
               '<p class="amount">' + fmtRp(y.amount) + '</p>' +
               '<div class="item-actions">' + rowActions('y', y.id) + '</div></li>';
           }).join('') + '</ul>';
-      var projOpts = '<option value="">Pilih proyek</option>' + data.projects.map(function (p) {
+      var projOpts = '<option value="">Select project</option>' + data.projects.map(function (p) {
         return '<option value="' + p.id + '"' + (p.id === ye.projectId ? ' selected' : '') + '>' + esc(p.name) + '</option>';
       }).join('');
       body = '<section class="grid">' +
-        '<article class="card card--lift"><h2>' + formHead('y', 'pembayaran') + '</h2>' +
+        '<article class="card card--lift"><h2>' + formHead('y', 'payment') + '</h2>' +
           (data.projects.length
             ? '<form id="paymentForm" class="form-grid" novalidate>' +
-                '<label class="field"><span>Proyek</span><select class="input" name="project">' + projOpts + '</select></label>' +
-                '<label class="field"><span>Nominal (Rp)</span><input class="input" name="amount" inputmode="numeric" value="' + (ye.amount ? esc(String(ye.amount)) : '') + '" placeholder="Contoh: 500000"></label>' +
-                '<label class="field"><span>Tanggal</span><input class="input" type="date" name="date" value="' + ye.date + '"></label>' +
-                '<label class="field"><span>Catatan (opsional)</span><input class="input" name="note" maxlength="120" value="' + esc(ye.note || '') + '" placeholder="Contoh: DP 50 persen"></label>' +
+                '<label class="field"><span>Project</span><select class="input" name="project">' + projOpts + '</select></label>' +
+                '<label class="field"><span>Amount (Rp)</span><input class="input" name="amount" inputmode="numeric" value="' + (ye.amount ? esc(String(ye.amount)) : '') + '" placeholder="Contoh: 500000"></label>' +
+                '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + ye.date + '"></label>' +
+                '<label class="field"><span>Note (optional)</span><input class="input" name="note" maxlength="120" value="' + esc(ye.note || '') + '" placeholder="Contoh: DP 50 persen"></label>' +
                 '<p class="form-error" role="alert"></p>' +
-                formButtons('y', 'Catat pembayaran', 'Simpan perubahan') +
+                formButtons('y', 'Record payment', 'Save changes') +
               '</form>'
             : '<div class="empty"><p>Buat proyek dulu sebelum mencatat pembayaran.</p></div>') +
         '</article>' +
-        '<article class="card span-2"><h2>Riwayat pembayaran</h2>' + yListHTML + '</article></section>';
+        '<article class="card span-2"><h2>Payment history</h2>' + yListHTML + '</article></section>';
     } else {
       var year = todayStr().slice(0, 4);
       var rows = '', grandProj = 0, grandRent = 0;
@@ -1252,19 +1256,19 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
         var monthName = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(new Date(+year, m, 1));
         rows += '<tr><td>' + monthName + '</td><td class="num">' + fmtRp(pj) + '</td><td class="num">' + fmtRp(rt) + '</td><td class="num">' + fmtRp(pj + rt) + '</td></tr>';
       }
-      body = '<section class="grid"><article class="card span-2"><h2>Laporan pendapatan ' + year + '</h2>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Bulan</th><th class="num">Proyek</th><th class="num">Sewa bot lunas</th><th class="num">Total</th></tr></thead>' +
+      body = '<section class="grid"><article class="card span-2"><h2>Income report ' + year + '</h2>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Month</th><th class="num">Proyek</th><th class="num">Paid rentals</th><th class="num">Total</th></tr></thead>' +
         '<tbody>' + rows + '</tbody><tfoot><tr><td>Total</td><td class="num">' + fmtRp(grandProj) + '</td><td class="num">' + fmtRp(grandRent) + '</td><td class="num">' + fmtRp(grandProj + grandRent) + '</td></tr></tfoot></table></div>' +
         '<p class="muted" style="font-size:14px;margin-top:12px">Pembayaran proyek dihitung dari tanggal pembayaran. Sewa bot dihitung dari tanggal mulai, jika sudah lunas.</p>' +
         '</article></section>';
     }
 
-    return '<header class="page-head"><h1>Bisnis</h1>' +
+    return '<header class="page-head"><h1>Business</h1>' +
       '<p class="muted">Kelola klien, proyek coding bot, dan pembayaran.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--mint"><h2>Pendapatan masuk</h2><p class="big">' + fmtRp(paidTotal) + '</p></article>' +
-        '<article class="card card--red"><h2>Piutang proyek</h2><p class="big">' + fmtRp(piutang) + '</p></article>' +
-        '<article class="card card--butter"><h2>Proyek belum selesai</h2><p class="big">' + aktif + '</p></article>' +
+        '<article class="card card--mint"><h2>Income received</h2><p class="big">' + fmtRp(paidTotal) + '</p></article>' +
+        '<article class="card card--red"><h2>Project receivables</h2><p class="big">' + fmtRp(piutang) + '</p></article>' +
+        '<article class="card card--butter"><h2>Projects in progress</h2><p class="big">' + aktif + '</p></article>' +
       '</section>' +
       '<div style="height:20px"></div>' + tabsHTML + body;
   }
@@ -1278,9 +1282,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var price = parseRp(f.price.value);
     var paid = f.paid.checked;
     var errs = [];
-    if (!name) errs.push('Nama bot atau paket wajib diisi.');
+    if (!name) errs.push('Bot or package name wajib diisi.');
     else if (name.length > 120) errs.push('Nama maksimal 120 karakter.');
-    if (clientId && !data.clients.some(function (c) { return c.id === clientId; })) errs.push('Klien tidak ditemukan.');
+    if (clientId && !data.clients.some(function (c) { return c.id === clientId; })) errs.push('Client not found.');
     if (!isDate(start)) errs.push('Pilih tanggal mulai sewa.');
     if (!Number.isInteger(months) || months < 1 || months > 24) errs.push('Durasi harus 1 sampai 24 bulan.');
     if (!(price > 0) || price > 1e12) errs.push('Harga harus angka lebih dari nol (tanpa desimal).');
@@ -1293,7 +1297,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     rentals.sort(function (a, b) { return a.st.end < b.st.end ? -1 : a.st.end > b.st.end ? 1 : 0; });
     var aktif = rentals.filter(function (x) { return x.st.state === 'aktif'; }).length;
     var segera = rentals.filter(function (x) { return x.st.state === 'segera'; }).length;
-    var belumLunas = data.rentals.filter(function (r) { return !r.paid; }).length;
+    var belumPaid = data.rentals.filter(function (r) { return !r.paid; }).length;
     var editing = editingRec('r');
     var v = editing || { name: '', clientId: '', start: todayStr(), months: 1, price: '', paid: false };
 
@@ -1306,37 +1310,37 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
             rentalChip(x.st) +
             '<span class="chip">Mulai: ' + fmtShort(r.start) + '</span>' +
             '<span class="chip">' + r.months + ' bulan</span>' +
-            '<span class="chip st-' + (r.paid ? 'lunas' : 'belum') + '">' + (r.paid ? 'Lunas' : 'Belum dibayar') + '</span>' +
+            '<span class="chip st-' + (r.paid ? 'lunas' : 'belum') + '">' + (r.paid ? 'Paid' : 'Unpaid') + '</span>' +
             '</div></div>' +
             '<p class="amount">' + fmtRp(r.price) + '</p>' +
             '<div class="item-actions">' + rowActions('r', r.id) + '</div></li>';
         }).join('') + '</ul>';
 
-    return '<header class="page-head"><h1>Sewa Bot</h1>' +
+    return '<header class="page-head"><h1>Bot Rental</h1>' +
       '<p class="muted">Pantau masa sewa bot dan pembayarannya. Sewa yang akan berakhir dalam 7 hari diberi tanda.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--mint"><h2>Sewa aktif</h2><p class="big">' + aktif + '</p></article>' +
-        '<article class="card card--butter"><h2>Segera berakhir</h2><p class="big">' + segera + '</p></article>' +
-        '<article class="card card--red"><h2>Belum dibayar</h2><p class="big">' + belumLunas + '</p></article>' +
-        '<article class="card card--lift"><h2>' + formHead('r', 'sewa bot') + '</h2>' +
+        '<article class="card card--mint"><h2>Active rentals</h2><p class="big">' + aktif + '</p></article>' +
+        '<article class="card card--butter"><h2>Expiring soon</h2><p class="big">' + segera + '</p></article>' +
+        '<article class="card card--red"><h2>Unpaid</h2><p class="big">' + belumPaid + '</p></article>' +
+        '<article class="card card--lift"><h2>' + formHead('r', 'bot rental') + '</h2>' +
           '<form id="rentalForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Nama bot atau paket</span><input class="input" name="name" maxlength="120" value="' + esc(v.name) + '" placeholder="Contoh: Bot reservasi, paket Pro"></label>' +
-            '<label class="field"><span>Klien (opsional)</span><select class="input" name="client">' + clientOpts(v.clientId) + '</select></label>' +
-            '<label class="field"><span>Tanggal mulai</span><input class="input" type="date" name="start" value="' + v.start + '"></label>' +
-            '<label class="field"><span>Durasi (bulan, 1 sampai 24)</span><input class="input" name="months" type="number" min="1" max="24" step="1" value="' + v.months + '"></label>' +
-            '<label class="field"><span>Harga (Rp)</span><input class="input" name="price" inputmode="numeric" value="' + (v.price ? esc(String(v.price)) : '') + '" placeholder="Contoh: 300000"></label>' +
-            '<label class="check-field"><input type="checkbox" name="paid"' + (v.paid ? ' checked' : '') + '> Sudah dibayar</label>' +
+            '<label class="field"><span>Bot or package name</span><input class="input" name="name" maxlength="120" value="' + esc(v.name) + '" placeholder="Contoh: Bot reservasi, paket Pro"></label>' +
+            '<label class="field"><span>Client (optional)</span><select class="input" name="client">' + clientOpts(v.clientId) + '</select></label>' +
+            '<label class="field"><span>Start date</span><input class="input" type="date" name="start" value="' + v.start + '"></label>' +
+            '<label class="field"><span>Duration (months, 1–24)</span><input class="input" name="months" type="number" min="1" max="24" step="1" value="' + v.months + '"></label>' +
+            '<label class="field"><span>Price (Rp)</span><input class="input" name="price" inputmode="numeric" value="' + (v.price ? esc(String(v.price)) : '') + '" placeholder="Contoh: 300000"></label>' +
+            '<label class="check-field"><input type="checkbox" name="paid"' + (v.paid ? ' checked' : '') + '> Paid</label>' +
             '<p class="form-error" role="alert"></p>' +
-            formButtons('r', 'Simpan sewa', 'Simpan perubahan') +
+            formButtons('r', 'Save rental', 'Save changes') +
           '</form></article>' +
-        '<article class="card span-2"><h2>Daftar sewa</h2>' + listHTML + '</article>' +
+        '<article class="card span-2"><h2>Rental list</h2>' + listHTML + '</article>' +
       '</section>';
   }
 
   /* ---------- Cadangan & impor data ---------- */
   var IMPORT_LABELS = {
     tasks: 'Tugas', events: 'Agenda', transactions: 'Transaksi', courses: 'Mata kuliah', goals: 'Tujuan',
-    habits: 'Kebiasaan', programs: 'Program kerja', letters: 'Surat', notes: 'Notulen & catatan',
+    habits: 'Kebiasaan', programs: 'Work programs', letters: 'Surat', notes: 'Notulen & catatan',
     contacts: 'Kontak', clients: 'Klien', projects: 'Proyek', payments: 'Pembayaran', rentals: 'Sewa bot'
   };
   var IMPORT_KEYS = Object.keys(IMPORT_LABELS);
@@ -1359,7 +1363,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    notify('Cadangan sedang diunduh.');
+    notify('Backup is downloading.');
   }
 
   function parseBackup(text) {
@@ -1438,19 +1442,19 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var mode = ui.importMode;
     var stamp = st.exportedAt && fmtStamp(st.exportedAt) ? ', dibuat ' + fmtStamp(st.exportedAt) : '';
     var actions = ui.confirm === 'import'
-      ? '<div class="confirm" role="group" aria-label="Konfirmasi ganti data"><span>Ganti semua data sekarang? Tindakan ini tidak bisa dibatalkan.</span>' +
-        '<button class="btn btn--sm" type="button" data-action="import-apply">Ya, ganti</button>' +
-        '<button class="btn btn--sm btn--ghost" type="button" data-action="import-cancel">Batal</button></div>'
-      : '<div class="form-actions"><button class="btn" type="button" data-action="import-apply">Terapkan impor</button>' +
-        '<button class="btn btn--ghost" type="button" data-action="import-cancel">Batal</button></div>';
+      ? '<div class="confirm" role="group" aria-label="Konfirmasi ganti data"><span>Replace all current data? This cannot be undone.</span>' +
+        '<button class="btn btn--sm" type="button" data-action="import-apply">Yes, replace</button>' +
+        '<button class="btn btn--sm btn--ghost" type="button" data-action="import-cancel">Cancel</button></div>'
+      : '<div class="form-actions"><button class="btn" type="button" data-action="import-apply">Apply import</button>' +
+        '<button class="btn btn--ghost" type="button" data-action="import-cancel">Cancel</button></div>';
     return '<div style="margin-top:14px">' +
       '<p style="font-size:14px">File: <strong>' + esc(st.name) + '</strong>' + stamp + '</p>' +
       (st.total === 0
         ? '<p class="muted" style="margin-top:8px">File ini tidak berisi data.</p>'
         : '<dl class="defs" style="margin-top:10px">' + rows + '</dl>') +
-      '<fieldset class="choices" style="margin-top:14px"><legend>Cara impor</legend>' +
-        '<label class="choice"><input type="radio" name="importMode" value="gabung"' + (mode === 'gabung' ? ' checked' : '') + '> Gabungkan: tambahkan yang belum ada, data yang sudah ada tidak diubah</label>' +
-        '<label class="choice"><input type="radio" name="importMode" value="ganti"' + (mode === 'ganti' ? ' checked' : '') + '> Ganti semua: hapus data sekarang lalu isi dengan file</label>' +
+      '<fieldset class="choices" style="margin-top:14px"><legend>Import mode</legend>' +
+        '<label class="choice"><input type="radio" name="importMode" value="gabung"' + (mode === 'gabung' ? ' checked' : '') + '> Merge: add new items, keep existing data</label>' +
+        '<label class="choice"><input type="radio" name="importMode" value="ganti"' + (mode === 'ganti' ? ' checked' : '') + '> Replace all: delete current data and load the file</label>' +
       '</fieldset>' +
       '<div style="margin-top:14px">' + actions + '</div></div>';
   }
@@ -1459,18 +1463,18 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var total = IMPORT_KEYS.reduce(function (s, k) { return s + data[k].length; }, 0);
     return viewPengaturan() +
       '<section class="grid">' +
-        '<article class="card card--lift"><h2>Cadangan data</h2>' +
-          '<p>Ekspor semua data ke file JSON, lalu impor kembali kapan saja.</p>' +
+        '<article class="card card--lift"><h2>Backup</h2>' +
+          '<p>Export all data to a JSON file, then import it anytime.</p>' +
           '<p class="muted" style="margin-top:8px;font-size:14px">Saat ini ada ' + total + ' catatan tersimpan di akun kamu.</p>' +
-          '<div class="form-actions" style="margin-top:14px"><button class="btn" type="button" data-action="export-data">Ekspor data (JSON)</button></div>' +
+          '<div class="form-actions" style="margin-top:14px"><button class="btn" type="button" data-action="export-data">Export data (JSON)</button></div>' +
         '</article>' +
-        '<article class="card card--lift"><h2>Impor data</h2>' +
-          '<p class="muted">Pilih file cadangan DAYMARK (.json). Isinya ditampilkan dulu sebelum disimpan.</p>' +
-          '<label class="field" style="margin-top:12px"><span>File cadangan</span>' +
+        '<article class="card card--lift"><h2>Import data</h2>' +
+          '<p class="muted">Pick a DAYMARK backup file (.json). Its contents are shown before saving.</p>' +
+          '<label class="field" style="margin-top:12px"><span>Backup file</span>' +
             '<input class="input" type="file" id="importFile" accept="application/json,.json"></label>' +
           importPreviewHTML() +
         '</article>' +
-        '<article class="card card--lav"><h2>Sinkronisasi dan akun</h2>' +
+        '<article class="card card--lav"><h2>Sync & account</h2>' +
           syncStatusHTML() +
         '</article>' +
       '</section>';
@@ -1491,7 +1495,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var taskBody = focus.length
       ? '<ul class="list">' + focus.map(function (t) {
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(t.title) + '</p><div class="chips">' +
-            (t.deadline < today ? '<span class="chip chip--late">Lewat tenggat</span>' : '<span class="chip">Jatuh tempo hari ini</span>') +
+            (t.deadline < today ? '<span class="chip chip--late">Overdue</span>' : '<span class="chip">Due today</span>') +
             '</div></div></li>';
         }).join('') + '</ul>'
       : emptyBox('Tidak ada tugas yang jatuh tempo hari ini.');
@@ -1499,7 +1503,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var agendaBody = evToday.length
       ? '<ul class="list">' + evToday.map(function (e) {
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p><div class="chips"><span class="chip k-hima">' +
-            (e.time ? 'Pukul ' + e.time + ' WITA' : 'Seharian') + '</span></div></div></li>';
+            (e.time ? 'At ' + e.time + ' WITA' : 'All day') + '</span></div></div></li>';
         }).join('') + '</ul>'
       : emptyBox('Belum ada agenda hari ini.');
 
@@ -1529,43 +1533,43 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       '<h1>' + greet + '.</h1>' +
       '<p class="muted">' + (active.length ? 'Ada ' + active.length + ' tugas belum selesai.' : 'Belum ada tugas yang belum selesai.') + '</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--butter card--lift"><h2>Tugas hari ini</h2>' + taskBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#tugas">Buka Tugas</a></p></article>' +
-        '<article class="card card--lift"><h2>Agenda hari ini</h2>' + agendaBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#kalender">Buka Kalender</a></p></article>' +
-        '<article class="card card--blue card--lift"><h2>Keuangan bulan ini</h2>' + finBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#keuangan">Buka Keuangan</a></p></article>' +
-        '<article class="card card--mint card--lift"><h2>Kebiasaan hari ini</h2>' + habitBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#tujuan">Buka Tujuan & Kebiasaan</a></p></article>' +
-        '<article class="card card--lav card--lift"><h2>Catatan terakhir</h2>' + noteBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#notulen">Buka Notulen & Catatan</a></p></article>' +
-        '<article class="card card--red card--lift"><h2>Sewa bot</h2>' + rentalBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#sewabot">Buka Sewa Bot</a></p></article>' +
+        '<article class="card card--butter card--lift"><h2>Today’s tasks</h2>' + taskBody +
+          '<p style="margin-top:14px"><a class="link-arrow" href="#tugas">Open Tasks</a></p></article>' +
+        '<article class="card card--lift"><h2>Today’s agenda</h2>' + agendaBody +
+          '<p style="margin-top:14px"><a class="link-arrow" href="#kalender">Open Calendar</a></p></article>' +
+        '<article class="card card--blue card--lift"><h2>Finance this month</h2>' + finBody +
+          '<p style="margin-top:14px"><a class="link-arrow" href="#keuangan">Open Finance</a></p></article>' +
+        '<article class="card card--mint card--lift"><h2>Habits today</h2>' + habitBody +
+          '<p style="margin-top:14px"><a class="link-arrow" href="#tujuan">Open Goals & Habits</a></p></article>' +
+        '<article class="card card--lav card--lift"><h2>Latest note</h2>' + noteBody +
+          '<p style="margin-top:14px"><a class="link-arrow" href="#notulen">Open Meeting Notes</a></p></article>' +
+        '<article class="card card--red card--lift"><h2>Bot rental</h2>' + rentalBody +
+          '<p style="margin-top:14px"><a class="link-arrow" href="#sewabot">Open Bot Rental</a></p></article>' +
       '</section>';
   }
 
   /* ---------- Pengaturan ---------- */
   function viewPlaceholder(m) {
     return '<header class="page-head"><h1>' + m.label + '</h1></header>' +
-      '<section class="grid"><article class="card card--lav"><h2>Segera hadir</h2>' +
+      '<section class="grid"><article class="card card--lav"><h2>Coming soon</h2>' +
       '<p>Modul ' + m.label + ' dijadwalkan di Fase ' + m.phase + '. Di versi ini menu ini hanya sebagai tempat navigasi, belum punya fungsi.</p>' +
       '</article></section>';
   }
 
   function viewPengaturan() {
-    return '<header class="page-head"><h1>Pengaturan</h1><p class="muted">Atur tampilan dan lihat pengaturan default aplikasi.</p></header>' +
+    return '<header class="page-head"><h1>Settings</h1><p class="muted">Atur tampilan dan lihat pengaturan default aplikasi.</p></header>' +
       '<section class="grid">' +
-        '<article class="card card--lift"><fieldset class="choices"><legend>Tema</legend>' +
-          '<label class="choice"><input type="radio" name="theme" value="light"> Terang</label>' +
-          '<label class="choice"><input type="radio" name="theme" value="dark"> Gelap</label>' +
-          '<label class="choice"><input type="radio" name="theme" value="system"> Ikuti sistem</label>' +
+        '<article class="card card--lift"><fieldset class="choices"><legend>Theme</legend>' +
+          '<label class="choice"><input type="radio" name="theme" value="light"> Light</label>' +
+          '<label class="choice"><input type="radio" name="theme" value="dark"> Dark</label>' +
+          '<label class="choice"><input type="radio" name="theme" value="system"> Follow system</label>' +
           '</fieldset><p class="muted" id="themeStatus" role="status" style="margin-top:12px;font-size:14px"></p></article>' +
-        '<article class="card card--butter"><h2>Pengaturan default</h2><dl class="defs">' +
-          '<dt>Bahasa</dt><dd>Bahasa Indonesia</dd>' +
-          '<dt>Zona waktu</dt><dd>Asia/Makassar (WITA)</dd>' +
-          '<dt>Mata uang</dt><dd>IDR (Rupiah)</dd>' +
-          '<dt>Format tanggal</dt><dd>DD/MM/YYYY</dd></dl>' +
-          '<p style="margin-top:14px;font-size:14px">Pengaturan ini belum bisa diubah dari aplikasi.</p></article>' +
+        '<article class="card card--butter"><h2>Default settings</h2><dl class="defs">' +
+          '<dt>Language</dt><dd>Bahasa Indonesia</dd>' +
+          '<dt>Time zone</dt><dd>Asia/Makassar (WITA)</dd>' +
+          '<dt>Currency</dt><dd>IDR (Rupiah)</dd>' +
+          '<dt>Date format</dt><dd>DD/MM/YYYY</dd></dl>' +
+          '<p style="margin-top:14px;font-size:14px">Settings can’t be changed in the app yet.</p></article>' +
       '</section>';
   }
 
