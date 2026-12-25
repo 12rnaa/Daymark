@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="DAYMARK — One Workspace. Every Responsibility.">
+<title>DAYMARK</title>
+<script>
+  (function () {
+    try {
+      var p = localStorage.getItem('daymark-theme') || 'system';
+      var dark = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="side" aria-label="Navigasi utama">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">D</div>
+      <div>
+        <strong>DAYMARK</strong>
+        <small>One Workspace. Every Responsibility.</small>
+      </div>
+    </div>
+    <nav aria-label="Menu">
+      <ul class="menu" id="menuDesktop"></ul>
+    </nav>
+    <p class="side-foot">Fase 5 — tersambung ke Supabase.</p>
+  </aside>
+
+  <div class="main">
+    <header class="topbar" id="topbar">
+      <div class="mobile-brand">
+        <div class="logo" aria-hidden="true">D</div>
+        <strong>DAYMARK</strong>
+      </div>
+      <h2 class="desk-title" id="pageTitle">Beranda</h2>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+      </button>
+    </header>
+    <main class="content" id="content" tabindex="-1"></main>
+  </div>
+</div>
+
+<nav class="bottom" aria-label="Navigasi cepat">
+  <a href="#beranda" data-nav="beranda"><span class="swatch" style="--c:var(--butter)">Be</span>Beranda</a>
+  <a href="#tugas" data-nav="tugas"><span class="swatch" style="--c:var(--mint)">Tu</span>Tugas</a>
+  <a href="#kalender" data-nav="kalender"><span class="swatch" style="--c:var(--blue)">Ka</span>Kalender</a>
+  <a href="#keuangan" data-nav="keuangan"><span class="swatch" style="--c:var(--soft-red)">Ke</span>Keuangan</a>
+  <button type="button" id="moreBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="sheetBackdrop">
+    <span class="swatch" style="--c:var(--lav)">…</span>Lainnya
+  </button>
+</nav>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle" style="font-size:20px">Semua menu</h2>
+      <button class="icon-btn" id="closeSheet" type="button" aria-label="Tutup menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <ul class="menu" id="menuSheet"></ul>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
