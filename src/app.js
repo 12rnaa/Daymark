@@ -1625,6 +1625,18 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
         }).join('') + '</ul>'
       : emptyBox('Belum ada sewa bot.');
 
+    var upcoming = data.events.filter(function (e) { return (e.endDate || e.date) >= today; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b); });
+    var upBody = upcoming.length
+      ? '<p class="muted" style="font-size:14px">' + upcoming.length + ' agenda mendatang.</p><ul class="list">' + upcoming.slice(0, 12).map(function (e) {
+          var ongoing = e.date <= today && (e.endDate || e.date) >= today;
+          return '<li class="agenda-row"><span class="date-pill">' + rangeLabel(e) + '</span>' +
+            '<span class="todo-title">' + esc(e.title) + '</span>' +
+            (ongoing ? '<span class="chip st-berjalan">Ongoing</span>' : '') +
+            '<span class="time-pill">' + (e.time || 'TBD') + '</span></li>';
+        }).join('') + '</ul>'
+      : emptyBox('Belum ada agenda mendatang. Tambah dari Calendar.');
+
     return hero + '<section class="bento">' +
       widget('w-focus', 'Focus today', 'tugas', focusBody) +
       widget('w-agenda', 'Today’s agenda', 'kalender', agendaBody) +
@@ -1633,6 +1645,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       stickyHTML +
       widget('w-goals', 'Goals', 'tujuan', goalsBody) +
       widget('w-rent', 'Bot rental', 'sewabot', rentBody) +
+      widget('w-upcoming', 'All upcoming agenda', 'kalender', upBody) +
       '</section>';
   }
 
