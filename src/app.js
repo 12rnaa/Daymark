@@ -1481,70 +1481,126 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   }
 
   /* ---------- Beranda ---------- */
+  function widget(cls, title, link, body) {
+    return '<article class="widget ' + cls + '"><header class="widget-head"><h2>' + title + '</h2>' +
+      (link ? '<a class="link-arrow" href="#' + link + '">Open</a>' : '') + '</header>' + body + '</article>';
+  }
+  function meter(label, val, max, tone) {
+    var p = Math.round(val / max * 100);
+    return '<div class="meter ' + tone + '"><div class="meta-row"><span>' + label + '</span><b>' + fmtRp(val) + '</b></div>' +
+      '<div class="bar"><span style="--p:' + p + '%"></span></div></div>';
+  }
+
   function viewBeranda() {
     var today = todayStr();
     var h = parseInt(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Makassar' }).format(new Date()), 10);
     var greet = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
     var dateStr = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar' }).format(new Date());
+    var byDeadline = function (a, b) { return a.deadline < b.deadline ? -1 : 1; };
 
     var active = data.tasks.filter(function (t) { return !t.done; });
-    var focus = active.filter(function (t) { return t.deadline && t.deadline <= today; })
-      .sort(function (a, b) { return a.deadline < b.deadline ? -1 : 1; }).slice(0, 5);
+    var overdue = active.filter(function (t) { return t.deadline && t.deadline < today; });
+    var dueToday = active.filter(function (t) { return t.deadline === today; });
+    var focus = overdue.concat(dueToday).sort(byDeadline).slice(0, 5);
+    var next = active.filter(function (t) { return t.deadline && t.deadline > today; }).sort(byDeadline).slice(0, 3);
+    var pct = data.tasks.length ? Math.round((data.tasks.length - active.length) / data.tasks.length * 100) : 0;
     var evToday = eventsOn(today);
+    var monthTx = data.transactions.filter(function (x) { return x.date.slice(0, 7) === today.slice(0, 7); });
+    var masuk = monthTx.filter(function (x) { return x.type === 'masuk'; }).reduce(function (s, x) { return s + x.amount; }, 0);
+    var keluar = monthTx.filter(function (x) { return x.type === 'keluar'; }).reduce(function (s, x) { return s + x.amount; }, 0);
 
-    var taskBody = focus.length
+    var hero = '<section class="hero" aria-label="Ringkasan hari ini">' +
+      '<div><p class="hero-date">' + dateStr + ' (WITA)</p>' +
+      '<h1 class="hero-title">' + greet + '.</h1>' +
+      '<p class="muted hero-line">' + (active.length
+        ? 'Ada ' + active.length + ' tugas belum selesai. ' + (overdue.length ? overdue.length + ' sudah lewat deadline.' : 'Belum ada yang lewat deadline.')
+        : 'Semua tugas sudah selesai. Bisa tambah tugas baru atau santai dulu.') + '</p></div>' +
+      '<div class="hero-stats">' +
+        '<div class="stat stat--mint"><b>' + active.length + '</b><span>Open tasks</span></div>' +
+        '<div class="stat stat--blue"><b>' + evToday.length + '</b><span>Agenda today</span></div>' +
+        '<div class="stat stat--red"><b>' + overdue.length + '</b><span>Overdue</span></div>' +
+      '</div>' +
+      '<div class="hero-wide"><div class="meta-row"><span>Tugas selesai</span><b>' + pct + '%</b></div>' +
+        '<div class="bar"><span style="--p:' + pct + '%"></span></div></div>' +
+      '</section>';
+
+    var focusBody = focus.length
       ? '<ul class="list">' + focus.map(function (t) {
-          return '<li class="item"><div class="item-body"><p class="item-title">' + esc(t.title) + '</p><div class="chips">' +
-            (t.deadline < today ? '<span class="chip chip--late">Overdue</span>' : '<span class="chip">Due today</span>') +
-            '</div></div></li>';
+          var late = t.deadline < today;
+          return '<li class="todo-row"><label class="check"><input type="checkbox" data-action="task-toggle" data-id="' + t.id + '">' +
+            '<span class="sr-only">Mark done: ' + esc(t.title) + '</span></label>' +
+            '<span class="todo-title">' + esc(t.title) + '</span>' +
+            '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue' : 'Due today') + '</span></li>';
         }).join('') + '</ul>'
-      : emptyBox('Tidak ada tugas yang jatuh tempo hari ini.');
+      : emptyBox('Tidak ada deadline hari ini. Enjoy it!');
+    if (next.length) {
+      focusBody += '<p class="section-label">Coming up</p><ul class="list">' + next.map(function (t) {
+        return '<li class="todo-row"><span class="todo-title">' + esc(t.title) + '</span><span class="chip">' + fmtShort(t.deadline) + '</span></li>';
+      }).join('') + '</ul>';
+    }
 
     var agendaBody = evToday.length
       ? '<ul class="list">' + evToday.map(function (e) {
-          return '<li class="item"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p><div class="chips"><span class="chip k-hima">' +
-            (e.time ? 'At ' + e.time + ' WITA' : 'All day') + '</span></div></div></li>';
+          return '<li class="agenda-row"><span class="time-pill">' + (e.time || 'All day') + '</span><span class="todo-title">' + esc(e.title) + '</span></li>';
         }).join('') + '</ul>'
-      : emptyBox('Belum ada agenda hari ini.');
+      : emptyBox('Belum ada agenda hari ini. Tambah dari Calendar.');
 
-    var curMonth = todayStr().slice(0, 7);
-    var monthTx = data.transactions.filter(function (x) { return x.date.slice(0, 7) === curMonth; });
-    var saldo = monthTx.reduce(function (s, x) { return s + (x.type === 'masuk' ? x.amount : -x.amount); }, 0);
+    var habitBody = data.habits.length
+      ? '<ul class="list">' + data.habits.map(function (hb) {
+          var set = new Set(hb.dates || []);
+          var days = '';
+          for (var i = 6; i >= 0; i--) {
+            var key = addDays(today, -i);
+            days += '<span class="dot-day' + (set.has(key) ? ' on' : '') + (i === 0 ? ' is-today' : '') + '" title="' + fmtShort(key) + '"></span>';
+          }
+          var done = set.has(today);
+          return '<li class="habit-row"><div><p class="todo-title">' + esc(hb.name) + '</p>' +
+            '<div class="dots-week" aria-label="Tujuh hari terakhir">' + days + '</div></div>' +
+            '<button class="btn btn--sm ' + (done ? 'btn--on' : 'btn--ghost') + '" type="button" data-action="habit-toggle" data-id="' + hb.id + '" aria-pressed="' + done + '">' +
+            (done ? 'Done ✓' : 'Mark today') + '</button></li>';
+        }).join('') + '</ul>'
+      : emptyBox('Belum ada kebiasaan. Tambah di Goals & Habits.');
+
+    var max = Math.max(masuk, keluar, 1);
     var finBody = monthTx.length
-      ? '<p class="big">' + fmtRp(saldo) + '</p><p style="margin-top:6px;font-size:14px">Saldo bulan ini dari ' + monthTx.length + ' transaksi.</p>'
+      ? '<p class="big">' + fmtRp(masuk - keluar) + '</p><p class="muted" style="font-size:14px">Saldo bulan ini</p>' +
+        meter('Income', masuk, max, 'in') + meter('Expense', keluar, max, 'out')
       : emptyBox('Belum ada transaksi bulan ini.');
 
-    var habitsToday = data.habits.filter(function (x) { return (x.dates || []).indexOf(today) >= 0; }).length;
-    var habitBody = data.habits.length
-      ? '<p class="big">' + habitsToday + ' / ' + data.habits.length + '</p><p style="margin-top:6px;font-size:14px">Kebiasaan sudah ditandai hari ini.</p>'
-      : emptyBox('Belum ada kebiasaan. Tambahkan di menu Tujuan & Kebiasaan.');
-
     var latestNote = data.notes.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); })[0];
-    var noteBody = latestNote
-      ? '<p class="item-title">' + esc(latestNote.title) + '</p><p style="margin-top:6px;font-size:14px">' + NOTE_TYPE[latestNote.type] + ', ' + fmtShort(latestNote.date) + '.</p>'
-      : emptyBox('Belum ada notulen atau catatan.');
+    var noteInner = latestNote
+      ? '<p class="sticky-title">' + esc(latestNote.title) + '</p>' +
+        (latestNote.body ? '<p class="sticky-text">' + esc(latestNote.body.slice(0, 140)) + (latestNote.body.length > 140 ? '…' : '') + '</p>' : '') +
+        '<p class="sticky-meta">' + NOTE_TYPE[latestNote.type] + ' · ' + fmtShort(latestNote.date) + '</p>'
+      : '<p class="sticky-text">Belum ada catatan.</p>';
+    var stickyHTML = '<article class="widget w-note sticky"><header class="widget-head"><h2>Latest note</h2>' +
+      '<a class="link-arrow" href="#notulen">Open</a></header>' + noteInner + '</article>';
 
-    var needRenew = data.rentals.map(rentalState).filter(function (st) { return st.state === 'segera'; }).length;
-    var rentalBody = data.rentals.length
-      ? '<p class="big">' + needRenew + '</p><p style="margin-top:6px;font-size:14px">Sewa bot yang akan berakhir dalam 7 hari.</p>'
+    var goalsBody = data.goals.length
+      ? '<ul class="list">' + data.goals.slice(0, 3).map(function (g) {
+          var p = Math.max(0, Math.min(100, Number(g.progress) || 0));
+          return '<li class="goal-row"><div class="meta-row"><span class="todo-title">' + esc(g.title) + '</span><b>' + p + '%</b></div>' +
+            '<div class="bar"><span style="--p:' + p + '%"></span></div></li>';
+        }).join('') + '</ul>'
+      : emptyBox('Belum ada tujuan. Tambah di Goals & Habits.');
+
+    var rents = data.rentals.map(function (r) { return { r: r, st: rentalState(r) }; })
+      .sort(function (a, b) { return a.st.end < b.st.end ? -1 : 1; }).slice(0, 3);
+    var rentBody = rents.length
+      ? '<ul class="list">' + rents.map(function (x) {
+          return '<li class="agenda-row"><div class="todo-title">' + esc(x.r.name) +
+            '<div class="muted" style="font-size:13px">' + esc(clientName(x.r.clientId)) + '</div></div>' + rentalChip(x.st) + '</li>';
+        }).join('') + '</ul>'
       : emptyBox('Belum ada sewa bot.');
 
-    return '<header class="page-head"><p class="muted">' + dateStr + ' (WITA)</p>' +
-      '<h1>' + greet + '.</h1>' +
-      '<p class="muted">' + (active.length ? 'Ada ' + active.length + ' tugas belum selesai.' : 'Belum ada tugas yang belum selesai.') + '</p></header>' +
-      '<section class="grid">' +
-        '<article class="card card--butter card--lift"><h2>Today’s tasks</h2>' + taskBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#tugas">Open Tasks</a></p></article>' +
-        '<article class="card card--lift"><h2>Today’s agenda</h2>' + agendaBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#kalender">Open Calendar</a></p></article>' +
-        '<article class="card card--blue card--lift"><h2>Finance this month</h2>' + finBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#keuangan">Open Finance</a></p></article>' +
-        '<article class="card card--mint card--lift"><h2>Habits today</h2>' + habitBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#tujuan">Open Goals & Habits</a></p></article>' +
-        '<article class="card card--lav card--lift"><h2>Latest note</h2>' + noteBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#notulen">Open Meeting Notes</a></p></article>' +
-        '<article class="card card--red card--lift"><h2>Bot rental</h2>' + rentalBody +
-          '<p style="margin-top:14px"><a class="link-arrow" href="#sewabot">Open Bot Rental</a></p></article>' +
+    return hero + '<section class="bento">' +
+      widget('w-focus', 'Focus today', 'tugas', focusBody) +
+      widget('w-agenda', 'Today’s agenda', 'kalender', agendaBody) +
+      widget('w-habit', 'Habits', 'tujuan', habitBody) +
+      widget('w-fin', 'Finance', 'keuangan', finBody) +
+      stickyHTML +
+      widget('w-goals', 'Goals', 'tujuan', goalsBody) +
+      widget('w-rent', 'Bot rental', 'sewabot', rentBody) +
       '</section>';
   }
 
