@@ -264,3 +264,17 @@
   .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat span { font-size: 12px; }
 }
+
+/* ---------- Kalender: tampilan Full month ---------- */
+.cal-scroll { overflow-x: auto; }
+.cal-grid--full { display: grid; min-width: 640px; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cell { min-height: 96px; padding: 6px; display: grid; align-content: start; gap: 4px; text-align: left; background: var(--bg); color: var(--text); border: 2px solid transparent; border-radius: 10px; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; overflow: hidden; }
+.cell:hover { border-color: var(--line); }
+.cell.is-sel { background: var(--butter); color: var(--ink); border-color: var(--line); box-shadow: 2px 2px 0 var(--shadow); }
+.cell--empty { min-height: 0; background: none; border: 0; cursor: default; }
+.cell-num { font-weight: 700; justify-self: start; }
+.cell.is-today .cell-num { background: var(--coral); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; padding: 0 7px; }
+.cal-chip { display: block; max-width: 100%; padding: 2px 6px; border: 1.5px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-chip--e { background: var(--blue); }
+.cal-chip--t { background: var(--soft-red); }
+.cal-more { font-size: 12px; font-weight: 600; color: var(--muted); }

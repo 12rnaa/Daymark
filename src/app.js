@@ -345,7 +345,10 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   }
 
   function tasksOn(key) { return data.tasks.filter(function (t) { return t.deadline === key; }); }
-  function eventsOn(key) { return data.events.filter(function (e) { return e.date === key; }).sort(byTime); }
+  function eventsOn(key) {
+    return data.events.filter(function (e) { return e.date <= key && key <= (e.endDate || e.date); })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b); });
+  }
   function filteredTasks() {
     var f = ui.filter;
     return data.tasks.filter(function (t) {
@@ -418,7 +421,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     noteType: 'semua',
     bizTab: 'proyek',
     importState: null,
-    importMode: 'gabung'
+    importMode: 'gabung',
+    calView: 'ringkas'
   };
 
   /* ---------- Tema ---------- */
@@ -573,19 +577,29 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   function submitEvent(f) {
     var title = f.title.value.trim();
     var date = f.date.value;
+    var endDate = f.endDate.value;
     var time = f.time.value;
     var errs = [];
     if (!title) errs.push('Judul agenda wajib diisi.');
     else if (title.length > 120) errs.push('Judul maksimal 120 karakter.');
-    if (!isDate(date)) errs.push('Pilih tanggal agenda.');
+    if (!isDate(date)) errs.push('Pilih tanggal mulai.');
+    if (endDate && !isDate(endDate)) errs.push('Format tanggal selesai tidak valid.');
+    else if (endDate && isDate(date) && endDate < date) errs.push('Tanggal selesai tidak boleh sebelum tanggal mulai.');
     if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) errs.push('Format jam tidak valid.');
     if (!showErrors('eventForm', errs)) return;
-    commit('e', { title: title, date: date, time: time });
+    commit('e', { title: title, date: date, endDate: endDate || date, time: time });
   }
+
+  function rangeLabel(e) {
+    var end = e.endDate || e.date;
+    return end === e.date ? fmtShort(e.date) : fmtShort(e.date) + ' – ' + fmtShort(end);
+  }
+  function timeLabel(e) { return e.time ? 'At ' + e.time + ' WITA' : 'Time TBD'; }
 
   function eventItem(e) {
     return '<li class="item"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p>' +
-      '<div class="chips"><span class="chip k-hima">' + (e.time ? 'At ' + e.time + ' WITA' : 'All day') + '</span></div></div>' +
+      '<div class="chips"><span class="chip k-hima">' + rangeLabel(e) + '</span>' +
+      '<span class="chip">' + timeLabel(e) + '</span></div></div>' +
       '<div class="item-actions">' + rowActions('e', e.id) + '</div></li>';
   }
 
@@ -597,30 +611,46 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var monthTitle = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(ms);
     var firstDow = (ms.getDay() + 6) % 7;
     var days = new Date(y, mo + 1, 0).getDate();
+    var DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    var head = DOW.map(function (x) { return '<span class="dow">' + x + '</span>'; }).join('');
+    var full = ui.calView === 'full';
 
-    var cells = '';
-    for (var i = 0; i < firstDow; i++) cells += '<span aria-hidden="true"></span>';
+    var lead = '', cells = '';
+    for (var i = 0; i < firstDow; i++) lead += full ? '<span class="cell cell--empty" aria-hidden="true"></span>' : '<span aria-hidden="true"></span>';
     for (var d = 1; d <= days; d++) {
       var key = fmtKey(new Date(y, mo, d));
-      var nt = tasksOn(key).length, ne = eventsOn(key).length;
-      var dots = (nt ? '<i class="dot dot-t"></i>' : '') + (ne ? '<i class="dot dot-e"></i>' : '');
-      var sel = key === ui.selected;
-      cells += '<button type="button" class="day' + (key === today ? ' is-today' : '') + (sel ? ' is-sel' : '') +
-        '" data-action="day-select" data-date="' + key + '"' + (sel ? ' aria-pressed="true"' : '') +
-        ' aria-label="' + fmtLong(key) + ', ' + nt + ' tugas, ' + ne + ' agenda">' +
-        '<span>' + d + '</span><span class="dots">' + dots + '</span></button>';
+      var evs = eventsOn(key), tks = tasksOn(key);
+      var cls = (key === today ? ' is-today' : '') + (key === ui.selected ? ' is-sel' : '');
+      if (full) {
+        var items = evs.map(function (e) { return '<span class="cal-chip cal-chip--e" title="' + esc(e.title) + '">' + esc(e.title) + '</span>'; })
+          .concat(tks.map(function (t) { return '<span class="cal-chip cal-chip--t" title="' + esc(t.title) + '">' + esc(t.title) + '</span>'; }));
+        var more = items.length > 3 ? '<span class="cal-more">+' + (items.length - 3) + ' more</span>' : '';
+        cells += '<button type="button" class="cell' + cls + '" data-action="day-select" data-date="' + key + '"' +
+          ' aria-label="' + fmtLong(key) + ', ' + evs.length + ' agenda, ' + tks.length + ' tasks">' +
+          '<span class="cell-num">' + d + '</span>' + items.slice(0, 3).join('') + more + '</button>';
+      } else {
+        var dots = (tks.length ? '<i class="dot dot-t"></i>' : '') + (evs.length ? '<i class="dot dot-e"></i>' : '');
+        cells += '<button type="button" class="day' + cls + '" data-action="day-select" data-date="' + key + '"' +
+          (key === ui.selected ? ' aria-pressed="true"' : '') +
+          ' aria-label="' + fmtLong(key) + ', ' + tks.length + ' tasks, ' + evs.length + ' agenda">' +
+          '<span>' + d + '</span><span class="dots">' + dots + '</span></button>';
+      }
     }
 
-    var evs = eventsOn(ui.selected);
-    var tks = tasksOn(ui.selected);
+    var grid = full
+      ? '<div class="cal-scroll"><div class="cal-grid cal-grid--full" role="group" aria-label="Month view">' + head + lead + cells + '</div></div>'
+      : '<div class="cal-grid" role="group" aria-label="Month view">' + head + lead + cells + '</div>';
+
+    var evs2 = eventsOn(ui.selected);
+    var tks2 = tasksOn(ui.selected);
     var agendaBody;
-    if (!evs.length && !tks.length) {
-      agendaBody = emptyBox('Belum ada agenda atau tugas di tanggal ini.');
+    if (!evs2.length && !tks2.length) {
+      agendaBody = emptyBox('Belum ada agenda atau deadline di tanggal ini.');
     } else {
       agendaBody = '';
-      if (evs.length) agendaBody += '<p class="section-label">Agenda</p><ul class="list">' + evs.map(eventItem).join('') + '</ul>';
-      if (tks.length) {
-        agendaBody += '<p class="section-label">Task deadlines</p><ul class="list">' + tks.map(function (t) {
+      if (evs2.length) agendaBody += '<p class="section-label">Agenda</p><ul class="list">' + evs2.map(eventItem).join('') + '</ul>';
+      if (tks2.length) {
+        agendaBody += '<p class="section-label">Task deadlines</p><ul class="list">' + tks2.map(function (t) {
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(t.title) + '</p><div class="chips">' +
             '<span class="chip k-' + t.category + '">' + CATEGORIES[t.category] + '</span>' +
             '<span class="chip">' + (t.done ? 'Done' : 'Open') + '</span></div></div></li>';
@@ -629,32 +659,34 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     }
 
     return '<header class="page-head"><h1>Calendar</h1>' +
-      '<p class="muted">Pilih tanggal untuk melihat agenda. Task deadlines tampil otomatis.</p></header>' +
+      '<p class="muted">Agenda bisa punya rentang tanggal. Jam yang belum ditentukan ditandai Time TBD.</p></header>' +
       '<section class="grid">' +
         '<article class="card span-2">' +
           '<div class="cal-head"><div class="cal-nav">' +
-            '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-prev" aria-label="Bulan sebelumnya">‹</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-prev" aria-label="Previous month">‹</button>' +
             '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-today">Today</button>' +
-            '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-next" aria-label="Bulan berikutnya">›</button></div>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-action="cal-next" aria-label="Next month">›</button></div>' +
             '<h2>' + monthTitle + '</h2></div>' +
-          '<div class="cal-grid" role="group" aria-label="Kalender bulan">' +
-            ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (x) { return '<span class="dow">' + x + '</span>'; }).join('') +
-            cells +
+          '<div class="tabs" role="group" aria-label="Calendar view">' +
+            '<button class="tab" type="button" data-action="cal-view" data-view="ringkas" aria-pressed="' + (!full) + '">Simple</button>' +
+            '<button class="tab" type="button" data-action="cal-view" data-view="full" aria-pressed="' + full + '">Full month</button>' +
           '</div>' +
-          '<p class="muted" style="font-size:14px;margin-top:10px">Di layar kecil, gunakan panel agenda di bawah.</p>' +
+          grid +
+          (full ? '' : '<p class="muted" style="font-size:14px;margin-top:10px">Di layar kecil, gunakan panel agenda di bawah.</p>') +
         '</article>' +
         '<article class="card"><div class="agenda-head">' +
-          '<button class="btn btn--ghost btn--sm" type="button" data-action="day-prev" aria-label="Hari sebelumnya">‹</button>' +
+          '<button class="btn btn--ghost btn--sm" type="button" data-action="day-prev" aria-label="Previous day">‹</button>' +
           '<h2>' + fmtLong(ui.selected) + '</h2>' +
-          '<button class="btn btn--ghost btn--sm" type="button" data-action="day-next" aria-label="Hari berikutnya">›</button>' +
+          '<button class="btn btn--ghost btn--sm" type="button" data-action="day-next" aria-label="Next day">›</button>' +
         '</div>' + agendaBody + '</article>' +
         '<article class="card card--lift"><h2>' + formHead('e', 'agenda') + '</h2>' +
           '<form id="eventForm" class="form-grid" novalidate>' +
-            '<label class="field"><span>Title</span><input class="input" name="title" maxlength="120" value="' + esc(ev.title || '') + '" placeholder="Contoh: Rapat HIMA"></label>' +
-            '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + (ev.date || ui.selected) + '"></label>' +
-            '<label class="field"><span>Time (optional)</span><input class="input" type="time" name="time" value="' + esc(ev.time || '') + '"></label>' +
+            '<label class="field"><span>Title</span><input class="input" name="title" maxlength="120" value="' + esc(ev.title || '') + '" placeholder="Contoh: Open Recruitment"></label>' +
+            '<label class="field"><span>Start date</span><input class="input" type="date" name="date" value="' + (ev.date || ui.selected) + '"></label>' +
+            '<label class="field"><span>End date (optional)</span><input class="input" type="date" name="endDate" value="' + (ev.endDate && ev.endDate !== ev.date ? ev.endDate : '') + '"></label>' +
+            '<label class="field"><span>Time (optional, kosongkan kalau TBD)</span><input class="input" type="time" name="time" value="' + esc(ev.time || '') + '"></label>' +
             '<p class="form-error" role="alert"></p>' +
-            '' + formButtons('e', 'Save agenda', 'Save reschedule') + '' +
+            formButtons('e', 'Save agenda', 'Save reschedule') +
           '</form></article>' +
       '</section>';
   }
@@ -1715,6 +1747,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       case 'import-cancel': ui.importState = null; ui.confirm = null; render(); break;
       case 'retry': boot(); break;
       case 'logout': logout(); break;
+      case 'cal-view': ui.calView = el.dataset.view; render(); break;
       case 'cal-today': ui.selected = todayStr(); ui.month = ui.selected.slice(0, 8) + '01'; render(); break;
     }
   });
