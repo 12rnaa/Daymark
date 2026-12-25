@@ -12,6 +12,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     { id: 'beranda',     label: 'Dashboard',            color: 'var(--butter)',   phase: 0 },
     { id: 'tugas',       label: 'Tasks',              color: 'var(--mint)',     phase: 2 },
     { id: 'kalender',    label: 'Calendar',           color: 'var(--blue)',     phase: 2 },
+    { id: 'mendatang', label: 'Upcoming Agenda', color: 'var(--mint)', phase: 0 },
     { id: 'keuangan',    label: 'Finance',           color: 'var(--soft-red)', phase: 3 },
     { id: 'akademik',    label: 'Academic',           color: 'var(--lav)',      phase: 3 },
     { id: 'hima',        label: 'HIMA',               color: 'var(--soft-red)', phase: 4 },
@@ -422,7 +423,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     bizTab: 'proyek',
     importState: null,
     importMode: 'gabung',
-    calView: 'ringkas'
+    calView: 'ringkas',
+    upFilter: 'open'
   };
 
   /* ---------- Tema ---------- */
@@ -510,6 +512,20 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     commit('t', { title: title, deadline: deadline, priority: priority, category: category });
   }
 
+  async function toggleDone(kind, id) {
+    var key = COL[kind];
+    var backup = data[key].slice();
+    data[key] = data[key].map(function (x) { return x.id === id ? Object.assign({}, x, { done: !x.done }) : x; });
+    if (!(await persist())) { data[key] = backup; render(); return; }
+    render();
+  }
+
+  function doneBtn(kind, rec) {
+    var d = !!rec.done;
+    return '<button class="btn btn--sm ' + (d ? 'btn--on' : 'btn--ghost') + '" type="button" data-action="done-toggle" data-kind="' + kind +
+      '" data-id="' + rec.id + '" aria-pressed="' + d + '">' + (d ? 'Undo' : 'Mark done') + '</button>';
+  }
+
   async function toggleTask(id) {
     var backup = data.tasks.slice();
     data.tasks = data.tasks.map(function (t) { return t.id === id ? Object.assign({}, t, { done: !t.done }) : t; });
@@ -529,7 +545,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       '<label class="check"><input type="checkbox" data-action="task-toggle" data-id="' + t.id + '"' + (t.done ? ' checked' : '') + '>' +
       '<span class="sr-only">Mark done: ' + esc(t.title) + '</span></label>' +
       '<div class="item-body"><p class="item-title">' + esc(t.title) + '</p><div class="chips">' + chips + '</div></div>' +
-      '<div class="item-actions">' + rowActions('t', t.id) + '</div></li>';
+      '<div class="item-actions">' + doneBtn('t', t) + rowActions('t', t.id) + '</div></li>';
   }
 
   function viewTugas() {
@@ -599,8 +615,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   function eventItem(e) {
     return '<li class="item"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p>' +
       '<div class="chips"><span class="chip k-hima">' + rangeLabel(e) + '</span>' +
-      '<span class="chip">' + timeLabel(e) + '</span></div></div>' +
-      '<div class="item-actions">' + rowActions('e', e.id) + '</div></li>';
+      '<span class="chip">' + timeLabel(e) + '</span>' + (e.done ? '<span class="chip st-selesai">Done</span>' : '') + '</div></div>' +
+      '<div class="item-actions">' + doneBtn('e', e) + rowActions('e', e.id) + '</div></li>';
   }
 
   function viewKalender() {
@@ -1512,6 +1528,33 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       '</section>';
   }
 
+  function viewMendatang() {
+    var today = todayStr();
+    var all = data.events.filter(function (e) { return (e.endDate || e.date) >= today; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b); });
+    var open = all.filter(function (e) { return !e.done; });
+    var list = ui.upFilter === 'all' ? all : open;
+    var tabs = '<div class="tabs" role="group" aria-label="Filter agenda">' +
+      '<button class="tab" type="button" data-action="up-filter" data-val="open" aria-pressed="' + (ui.upFilter !== 'all') + '">Open (' + open.length + ')</button>' +
+      '<button class="tab" type="button" data-action="up-filter" data-val="all" aria-pressed="' + (ui.upFilter === 'all') + '">All (' + all.length + ')</button></div>';
+    var body = !list.length
+      ? emptyBox(all.length ? 'Semua agenda sudah selesai.' : 'Belum ada agenda mendatang. Tambah dari Calendar.')
+      : '<ul class="list">' + list.map(function (e) {
+          var ongoing = e.date <= today && (e.endDate || e.date) >= today;
+          return '<li class="item' + (e.done ? ' is-done' : '') + '"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p><div class="chips">' +
+            '<span class="chip k-hima">' + rangeLabel(e) + '</span><span class="chip">' + timeLabel(e) + '</span>' +
+            (ongoing ? '<span class="chip st-berjalan">Ongoing</span>' : '') +
+            (e.done ? '<span class="chip st-selesai">Done</span>' : '') +
+            '</div></div><div class="item-actions">' + doneBtn('e', e) + '</div></li>';
+        }).join('') + '</ul>';
+    return '<header class="page-head"><h1>Upcoming Agenda</h1>' +
+      '<p class="muted">Agenda yang belum lewat, urut dari yang paling dekat. Bisa dicetak untuk dibagikan.</p></header>' +
+      '<section class="grid"><article class="card span-2">' +
+        '<div class="toolbar" style="justify-content:space-between;align-items:center">' + tabs +
+        '<button class="btn btn--ghost btn--sm" type="button" data-action="print">Print</button></div>' +
+        body + '</article></section>';
+  }
+
   /* ---------- Beranda ---------- */
   function widget(cls, title, link, body) {
     return '<article class="widget ' + cls + '"><header class="widget-head"><h2>' + title + '</h2>' +
@@ -1625,18 +1668,6 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
         }).join('') + '</ul>'
       : emptyBox('Belum ada sewa bot.');
 
-    var upcoming = data.events.filter(function (e) { return (e.endDate || e.date) >= today; })
-      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b); });
-    var upBody = upcoming.length
-      ? '<p class="muted" style="font-size:14px">' + upcoming.length + ' agenda mendatang.</p><ul class="list">' + upcoming.slice(0, 12).map(function (e) {
-          var ongoing = e.date <= today && (e.endDate || e.date) >= today;
-          return '<li class="agenda-row"><span class="date-pill">' + rangeLabel(e) + '</span>' +
-            '<span class="todo-title">' + esc(e.title) + '</span>' +
-            (ongoing ? '<span class="chip st-berjalan">Ongoing</span>' : '') +
-            '<span class="time-pill">' + (e.time || 'TBD') + '</span></li>';
-        }).join('') + '</ul>'
-      : emptyBox('Belum ada agenda mendatang. Tambah dari Calendar.');
-
     return hero + '<section class="bento">' +
       widget('w-focus', 'Focus today', 'tugas', focusBody) +
       widget('w-agenda', 'Today’s agenda', 'kalender', agendaBody) +
@@ -1645,7 +1676,6 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       stickyHTML +
       widget('w-goals', 'Goals', 'tujuan', goalsBody) +
       widget('w-rent', 'Bot rental', 'sewabot', rentBody) +
-      widget('w-upcoming', 'All upcoming agenda', 'kalender', upBody) +
       '</section>';
   }
 
@@ -1677,7 +1707,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   var VIEWS = {
     beranda: viewBeranda, tugas: viewTugas, kalender: viewKalender, keuangan: viewKeuangan,
     akademik: viewAkademik, tujuan: viewTujuan, hima: viewHima, sekretariat: viewSekretariat,
-    notulen: viewNotulen, kontak: viewKontak, bisnis: viewBisnis, sewabot: viewSewaBot,
+    notulen: viewNotulen, kontak: viewKontak, bisnis: viewBisnis, sewabot: viewSewaBot, mendatang: viewMendatang,
     pengaturan: viewPengaturanLengkap
   };
   var SUBMITS = {
@@ -1761,6 +1791,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       case 'retry': boot(); break;
       case 'logout': logout(); break;
       case 'cal-view': ui.calView = el.dataset.view; render(); break;
+      case 'done-toggle': toggleDone(kind, id); break;
+      case 'up-filter': ui.upFilter = el.dataset.val; render(); break;
+      case 'print': window.print(); break;
       case 'cal-today': ui.selected = todayStr(); ui.month = ui.selected.slice(0, 8) + '01'; render(); break;
     }
   });

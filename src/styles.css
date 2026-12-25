@@ -285,3 +285,12 @@
 @media (max-width: 560px) {
   .bento > .widget { grid-column: 1 / -1 !important; grid-row: auto !important; }
 }
+
+/* ---------- Cetak halaman Upcoming Agenda ---------- */
+@media print {
+  .side, .bottom, .topbar, .toasts, .tabs, .btn, .item-actions, .check, .to-top { display: none !important; }
+  .app, .main { display: block; }
+  .content { padding: 0; max-width: none; }
+  body { background: #fff; color: #000; }
+  .card, .item { box-shadow: none; border-color: #000; }
+}
