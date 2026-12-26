@@ -72,6 +72,9 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   DEL_MSG.w = 'Shift deleted.'; DEL_MSG.v = 'Class deleted.';
   DEL_ASK.w = 'Delete this shift?'; DEL_ASK.v = 'Delete this class?';
 
+  var CAL_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  function dateTag(str) { return '<span class="date-pill">' + CAL_ICON + fmtShort(str) + '</span>'; }
+
   /* ---------- Utilitas ---------- */
   var $ = function (s) { return document.querySelector(s); };
   var content = $('#content');
@@ -545,7 +548,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       '<span class="chip k-' + t.category + '">' + CATEGORIES[t.category] + '</span>' +
       '<span class="chip p-' + t.priority + '">Priority ' + PRIORITIES[t.priority].toLowerCase() + '</span>' +
       (t.deadline
-        ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue: ' : 'Deadline: ') + fmtShort(t.deadline) + '</span>'
+        ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue: ' : 'Deadline: ') + dateTag(t.deadline) + '</span>'
         : '<span class="chip">No deadline</span>');
     return '<li class="item' + (t.done ? ' is-done' : '') + '">' +
       '<label class="check"><input type="checkbox" data-action="task-toggle" data-id="' + t.id + '"' + (t.done ? ' checked' : '') + '>' +
@@ -751,7 +754,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(x.note || TX_CAT[x.category]) + '</p>' +
             '<div class="chips"><span class="chip t-' + x.type + '">' + (x.type === 'masuk' ? 'Income' : 'Expense') + '</span>' +
             '<span class="chip k-' + x.category + '">' + TX_CAT[x.category] + '</span>' +
-            '<span class="chip">' + fmtShort(x.date) + '</span></div></div>' +
+            '<span class="chip">' + dateTag(x.date) + '</span></div></div>' +
             '<p class="amount">' + sign + fmtRp(x.amount) + '</p>' +
             '<div class="item-actions">' + rowActions('x', x.id) + '</div></li>';
         }).join('') + '</ul>';
@@ -845,7 +848,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     var listHTML = !list.length
       ? emptyBox('Belum ada shift tercatat. Catat setelah kamu dipanggil.')
       : '<ul class="list">' + list.map(function (s) {
-          return '<li class="item"><div class="item-body"><p class="item-title">Shift ' + fmtShort(s.date) + '</p><div class="chips">' +
+          return '<li class="item"><div class="item-body"><p class="item-title">Shift ' + dateTag(s.date) + '</p><div class="chips">' +
             '<span class="chip">00.00 – 05.00</span>' +
             '<span class="chip ' + (s.paid ? 'st-lunas' : 'st-belum') + '">' + (s.paid ? 'Paid (cash)' : 'Unpaid') + '</span>' +
             (s.note ? '<span class="chip">' + esc(s.note) + '</span>' : '') + '</div></div>' +
@@ -858,7 +861,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
         '<article class="card card--butter"><h2>Shifts this month</h2><p class="big">' + monthList.length + '</p></article>' +
         '<article class="card card--mint"><h2>Income this month</h2><p class="big">' + fmtRp(monthPay) + '</p></article>' +
         '<article class="card card--red"><h2>Unpaid</h2><p class="big">' + fmtRp(unpaid) + '</p></article>' +
-        '<article class="card card--blue"><h2>Next shift</h2><p class="big">' + (next ? fmtShort(next.date) : '—') + '</p></article>' +
+        '<article class="card card--blue"><h2>Next shift</h2><p class="big">' + (next ? dateTag(next.date) : '—') + '</p></article>' +
         '<article class="card card--lift"><h2>' + formHead('w', 'shift') + '</h2>' +
           '<form id="shiftForm" class="form-grid" novalidate>' +
             '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
@@ -1010,7 +1013,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
           var p = Math.max(0, Math.min(100, Number(g.progress) || 0));
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(g.title) + '</p>' +
             '<div class="chips"><span class="chip">' + p + '% done</span>' +
-            (g.target ? '<span class="chip">Target: ' + fmtShort(g.target) + '</span>' : '') + '</div>' +
+            (g.target ? '<span class="chip">Target: ' + dateTag(g.target) + '</span>' : '') + '</div>' +
             '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '" aria-label="Progress ' + esc(g.title) + '"><span style="--p:' + p + '%"></span></div></div>' +
             '<div class="item-actions">' + rowActions('g', g.id) + '</div></li>';
         }).join('') + '</ul>';
@@ -1082,7 +1085,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(p.name) + '</p><div class="chips">' +
             '<span class="chip st-' + p.status + '">' + PROG_STATUS[p.status] + '</span>' +
             (p.pj ? '<span class="chip">PJ: ' + esc(p.pj) + '</span>' : '') +
-            (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue: ' : 'Deadline: ') + fmtShort(p.deadline) + '</span>' : '') +
+            (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">' + (late ? 'Overdue: ' : 'Deadline: ') + dateTag(p.deadline) + '</span>' : '') +
             '</div></div><div class="item-actions">' + rowActions('p', p.id) + '</div></li>';
         }).join('') + '</ul>';
 
@@ -1138,7 +1141,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
             '<span class="chip t-' + s.type + '">' + LETTER_TYPE[s.type] + '</span>' +
             (s.number ? '<span class="chip">No. ' + esc(s.number) + '</span>' : '') +
             (s.party ? '<span class="chip">' + (s.type === 'masuk' ? 'From: ' : 'To: ') + esc(s.party) + '</span>' : '') +
-            '<span class="chip">' + fmtShort(s.date) + '</span></div></div>' +
+            '<span class="chip">' + dateTag(s.date) + '</span></div></div>' +
             '<div class="item-actions">' + rowActions('s', s.id) + '</div></li>';
         }).join('') + '</ul>';
 
@@ -1195,7 +1198,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : '<ul class="list">' + list.map(function (n) {
           return '<li class="item"><div class="item-body"><p class="item-title">' + esc(n.title) + '</p><div class="chips">' +
             '<span class="chip ' + (n.type === 'notulen' ? 'k-hima' : 'k-pribadi') + '">' + NOTE_TYPE[n.type] + '</span>' +
-            '<span class="chip">' + fmtShort(n.date) + '</span>' +
+            '<span class="chip">' + dateTag(n.date) + '</span>' +
             (n.attendees ? '<span class="chip">Peserta: ' + esc(n.attendees) + '</span>' : '') + '</div>' +
             (n.body ? '<p class="item-text">' + esc(n.body) + '</p>' : '') + '</div>' +
             '<div class="item-actions">' + rowActions('n', n.id) + '</div></li>';
@@ -1355,7 +1358,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
               '<span class="chip st-' + p.status + '">' + PROJ_STATUS[p.status] + '</span>' +
               '<span class="chip">Biaya: ' + fmtRp(p.fee) + '</span>' +
               '<span class="chip ' + (sisa === 0 ? 'st-lunas' : 'st-belum') + '">' + (sisa === 0 ? 'Paid' : 'Remaining: ' + fmtRp(sisa)) + '</span>' +
-              (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">Deadline: ' + fmtShort(p.deadline) + '</span>' : '') +
+              (p.deadline ? '<span class="chip' + (late ? ' chip--late' : '') + '">Deadline: ' + dateTag(p.deadline) + '</span>' : '') +
               '</div></div><div class="item-actions">' + rowActions('j', p.id) + '</div></li>';
           }).join('') + '</ul>';
       body = '<section class="grid">' +
@@ -1743,7 +1746,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : emptyBox('Tidak ada deadline hari ini. Enjoy it!');
     if (next.length) {
       focusBody += '<p class="section-label">Coming up</p><ul class="list">' + next.map(function (t) {
-        return '<li class="todo-row"><span class="todo-title">' + esc(t.title) + '</span><span class="chip">' + fmtShort(t.deadline) + '</span></li>';
+        return '<li class="todo-row"><span class="todo-title">' + esc(t.title) + '</span><span class="chip">' + dateTag(t.deadline) + '</span></li>';
       }).join('') + '</ul>';
     }
 
