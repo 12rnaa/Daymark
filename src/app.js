@@ -15,6 +15,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     { id: 'mendatang', label: 'Upcoming Agenda', color: 'var(--mint)', phase: 0 },
     { id: 'keuangan',    label: 'Finance',           color: 'var(--soft-red)', phase: 3 },
     { id: 'akademik',    label: 'Academic',           color: 'var(--lav)',      phase: 3 },
+    { id: 'kerja', label: 'Part-time Shift', color: 'var(--butter)', phase: 0 },
     { id: 'hima',        label: 'HIMA',               color: 'var(--soft-red)', phase: 4 },
     { id: 'sekretariat', label: 'Secretariat',        color: 'var(--blue)',     phase: 4 },
     { id: 'notulen',     label: 'Meeting Notes',  color: 'var(--butter)',   phase: 4 },
@@ -40,13 +41,14 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   var COL = {
     t: 'tasks', e: 'events', x: 'transactions', c: 'courses', g: 'goals', h: 'habits',
     p: 'programs', s: 'letters', n: 'notes', k: 'contacts',
-    l: 'clients', j: 'projects', y: 'payments', r: 'rentals'
+    l: 'clients', j: 'projects', y: 'payments', r: 'rentals',
+    w: 'shifts', v: 'classes'
   };
   var FORM_OF = {
     t: 'taskForm', x: 'txForm', c: 'courseForm', g: 'goalForm', p: 'programForm', s: 'letterForm', n: 'noteForm', k: 'contactForm',
-    l: 'clientForm', j: 'projectForm', y: 'paymentForm', r: 'rentalForm', e: 'eventForm'
+    l: 'clientForm', j: 'projectForm', y: 'paymentForm', r: 'rentalForm', e: 'eventForm', w: 'shiftForm', v: 'classForm'
   };
-  var EDITABLE = { t: 1, x: 1, c: 1, g: 1, p: 1, s: 1, n: 1, k: 1, l: 1, j: 1, y: 1, r: 1, e: 1 };
+  var EDITABLE = { t: 1, x: 1, c: 1, g: 1, p: 1, s: 1, n: 1, k: 1, l: 1, j: 1, y: 1, r: 1, e: 1, w: 1, v: 1 };
   var ADD_MSG = {
     t: 'Tugas added.', e: 'Agenda added.', x: 'Transaksi recorded.', c: 'Mata kuliah added.',
     g: 'Tujuan added.', h: 'Kebiasaan added.', p: 'Work programs added.', s: 'Surat recorded.',
@@ -65,6 +67,10 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     n: 'Delete this note?', k: 'Delete this contact?', l: 'Delete this client?', j: 'Delete this project?',
     y: 'Delete this payment?', r: 'Delete this rental?'
   };
+
+  ADD_MSG.w = 'Shift added.'; ADD_MSG.v = 'Class added.';
+  DEL_MSG.w = 'Shift deleted.'; DEL_MSG.v = 'Class deleted.';
+  DEL_ASK.w = 'Delete this shift?'; DEL_ASK.v = 'Delete this class?';
 
   /* ---------- Utilitas ---------- */
   var $ = function (s) { return document.querySelector(s); };
@@ -640,6 +646,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       if (full) {
         var items = evs.map(function (e) { return '<span class="cal-chip cal-chip--e" title="' + esc(e.title) + '">' + esc(e.title) + '</span>'; })
           .concat(tks.map(function (t) { return '<span class="cal-chip cal-chip--t" title="' + esc(t.title) + '">' + esc(t.title) + '</span>'; }));
+        items = shiftsOn(key).map(function () { return '<span class="cal-chip cal-chip--s">Shift</span>'; })
+          .concat(classesOn(key).map(function (c) { return '<span class="cal-chip cal-chip--c">' + esc(c.name) + '</span>'; }), items);
         var more = items.length > 3 ? '<span class="cal-more">+' + (items.length - 3) + ' more</span>' : '';
         cells += '<button type="button" class="cell' + cls + '" data-action="day-select" data-date="' + key + '"' +
           ' aria-label="' + fmtLong(key) + ', ' + evs.length + ' agenda, ' + tks.length + ' tasks">' +
@@ -773,6 +781,129 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       '</section>';
   }
 
+  /* ---------- Shift kerja & jadwal kuliah ---------- */
+  var DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  function dowOf(dateStr) { return (parseDay(dateStr).getDay() + 6) % 7; }
+  function classesOn(dateStr) {
+    var d = dowOf(dateStr);
+    return data.classes.filter(function (c) { return c.day === d; })
+      .sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  }
+  function shiftsOn(dateStr) { return data.shifts.filter(function (s) { return s.date === dateStr; }); }
+  function toMin(hm) { var p = hm.split(':'); return +p[0] * 60 + +p[1]; }
+  function fmtMin(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function freeWindows(dateStr) {
+    var cursor = toMin('07:00'), to = toMin('22:00'), out = [];
+    classesOn(dateStr).forEach(function (c) {
+      var s = toMin(c.start), e = toMin(c.end);
+      if (s > cursor && s - cursor >= 30) out.push(fmtMin(cursor) + ' – ' + fmtMin(s));
+      if (e > cursor) cursor = e;
+    });
+    if (to - cursor >= 30) out.push(fmtMin(cursor) + ' – ' + fmtMin(to));
+    return out;
+  }
+
+  function submitShift(f) {
+    var date = f.date.value;
+    var pay = parseRp(f.pay.value);
+    var paid = f.paid.checked;
+    var note = f.note.value.trim();
+    var errs = [];
+    if (!isDate(date)) errs.push('Pilih tanggal shift.');
+    if (!(pay > 0) || pay > 1e12) errs.push('Pay harus angka lebih dari nol (tanpa desimal).');
+    if (note.length > 120) errs.push('Note maksimal 120 karakter.');
+    if (!showErrors('shiftForm', errs)) return;
+    commit('w', { date: date, pay: pay, paid: paid, note: note });
+  }
+
+  function submitClass(f) {
+    var name = f.name.value.trim();
+    var day = Number(f.day.value);
+    var start = f.start.value;
+    var end = f.end.value;
+    var errs = [];
+    if (!name) errs.push('Nama mata kuliah wajib diisi.');
+    else if (name.length > 80) errs.push('Nama maksimal 80 karakter.');
+    if (!(day >= 0 && day <= 6)) errs.push('Pilih hari.');
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end)) errs.push('Isi jam mulai dan selesai.');
+    else if (end <= start) errs.push('Jam selesai harus setelah jam mulai.');
+    if (!showErrors('classForm', errs)) return;
+    commit('v', { name: name, day: day, start: start, end: end });
+  }
+
+  function viewKerja() {
+    var today = todayStr();
+    var list = data.shifts.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var monthList = list.filter(function (s) { return s.date.slice(0, 7) === today.slice(0, 7); });
+    var monthPay = monthList.reduce(function (s, x) { return s + (x.paid ? x.pay : 0); }, 0);
+    var unpaid = list.filter(function (x) { return !x.paid; }).reduce(function (s, x) { return s + x.pay; }, 0);
+    var next = data.shifts.filter(function (s) { return s.date >= today; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];
+    var editing = editingRec('w');
+    var v = editing ? Object.assign({}, editing, { pay: String(editing.pay) }) : { date: today, pay: '', paid: true, note: '' };
+
+    var listHTML = !list.length
+      ? emptyBox('Belum ada shift tercatat. Catat setelah kamu dipanggil.')
+      : '<ul class="list">' + list.map(function (s) {
+          return '<li class="item"><div class="item-body"><p class="item-title">Shift ' + fmtShort(s.date) + '</p><div class="chips">' +
+            '<span class="chip">00.00 – 05.00</span>' +
+            '<span class="chip ' + (s.paid ? 'st-lunas' : 'st-belum') + '">' + (s.paid ? 'Paid (cash)' : 'Unpaid') + '</span>' +
+            (s.note ? '<span class="chip">' + esc(s.note) + '</span>' : '') + '</div></div>' +
+            '<p class="amount">' + fmtRp(s.pay) + '</p><div class="item-actions">' + rowActions('w', s.id) + '</div></li>';
+        }).join('') + '</ul>';
+
+    return '<header class="page-head"><h1>Part-time Shift</h1>' +
+      '<p class="muted">Shift dihitung dari tanggal mulai, 00.00 sampai 05.00. Dibayar per shift saat selesai.</p></header>' +
+      '<section class="grid">' +
+        '<article class="card card--butter"><h2>Shifts this month</h2><p class="big">' + monthList.length + '</p></article>' +
+        '<article class="card card--mint"><h2>Income this month</h2><p class="big">' + fmtRp(monthPay) + '</p></article>' +
+        '<article class="card card--red"><h2>Unpaid</h2><p class="big">' + fmtRp(unpaid) + '</p></article>' +
+        '<article class="card card--blue"><h2>Next shift</h2><p class="big">' + (next ? fmtShort(next.date) : '—') + '</p></article>' +
+        '<article class="card card--lift"><h2>' + formHead('w', 'shift') + '</h2>' +
+          '<form id="shiftForm" class="form-grid" novalidate>' +
+            '<label class="field"><span>Date</span><input class="input" type="date" name="date" value="' + v.date + '"></label>' +
+            '<label class="field"><span>Pay per shift (Rp)</span><input class="input" name="pay" inputmode="numeric" value="' + esc(v.pay) + '" placeholder="Contoh: 75000"></label>' +
+            '<label class="check-field"><input type="checkbox" name="paid"' + (v.paid ? ' checked' : '') + '> Already paid (cash)</label>' +
+            '<label class="field"><span>Note (optional)</span><input class="input" name="note" maxlength="120" value="' + esc(v.note || '') + '"></label>' +
+            '<p class="form-error" role="alert"></p>' +
+            formButtons('w', 'Save shift', 'Save changes') +
+          '</form></article>' +
+        '<article class="card span-2"><h2>Shift list</h2>' + listHTML + '</article>' +
+      '</section>';
+  }
+
+  function jadwalSection() {
+    var ev = editingRec('v') || {};
+    var groups = DAYS.map(function (name, i) {
+      var items = data.classes.filter(function (c) { return c.day === i; })
+        .sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+      if (!items.length) return '';
+      return '<p class="section-label">' + name + '</p><ul class="list">' + items.map(function (c) {
+        return '<li class="agenda-row"><span class="time-pill">' + c.start + ' – ' + c.end + '</span>' +
+          '<span class="todo-title">' + esc(c.name) + '</span><div class="item-actions">' + rowActions('v', c.id) + '</div></li>';
+      }).join('') + '</ul>';
+    }).join('');
+    var dayOpts = DAYS.map(function (n, i) {
+      return '<option value="' + i + '"' + (ev.day === i ? ' selected' : '') + '>' + n + '</option>';
+    }).join('');
+    return '<section class="grid">' +
+      '<article class="card span-2"><h2>Weekly class schedule</h2>' +
+        '<p class="muted">Jadwal ini berulang setiap minggu. Semester 4 bisa diisi nanti.</p>' +
+        (groups || emptyBox('Belum ada jadwal kuliah. Tambah dari formulir di samping.')) + '</article>' +
+      '<article class="card card--lift"><h2>' + formHead('v', 'class') + '</h2>' +
+        '<form id="classForm" class="form-grid" novalidate>' +
+          '<label class="field"><span>Course name</span><input class="input" name="name" maxlength="80" value="' + esc(ev.name || '') + '" placeholder="Contoh: Basis Data"></label>' +
+          '<label class="field"><span>Day</span><select class="input" name="day">' + dayOpts + '</select></label>' +
+          '<label class="field"><span>Start</span><input class="input" type="time" name="start" value="' + (ev.start || '') + '"></label>' +
+          '<label class="field"><span>End</span><input class="input" type="time" name="end" value="' + (ev.end || '') + '"></label>' +
+          '<p class="form-error" role="alert"></p>' +
+          formButtons('v', 'Save class', 'Save changes') +
+        '</form></article>' +
+      '</section>';
+  }
+
+  function viewAkademik() { return viewAkademikBase() + jadwalSection(); }
+
   /* ---------- Akademik ---------- */
   function submitCourse(f) {
     var name = f.name.value.trim();
@@ -789,7 +920,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     commit('c', { name: name, sks: sks, nilai: nilai, semester: semester });
   }
 
-  function viewAkademik() {
+  function viewAkademikBase() {
     var totalSks = data.courses.reduce(function (s, c) { return s + c.sks; }, 0);
     var x = ipk();
     var editing = editingRec('c');
@@ -1391,6 +1522,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
     habits: 'Kebiasaan', programs: 'Work programs', letters: 'Surat', notes: 'Notulen & catatan',
     contacts: 'Kontak', clients: 'Klien', projects: 'Proyek', payments: 'Pembayaran', rentals: 'Sewa bot'
   };
+  IMPORT_LABELS.shifts = 'Shifts';
+  IMPORT_LABELS.classes = 'Classes';
   var IMPORT_KEYS = Object.keys(IMPORT_LABELS);
 
   function fmtStamp(iso) {
@@ -1668,6 +1801,20 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
         }).join('') + '</ul>'
       : emptyBox('Belum ada sewa bot.');
 
+    var todayShifts = shiftsOn(today);
+    var todayClasses = classesOn(today);
+    var free = freeWindows(today);
+    var todayBody = '<p class="todo-title">' + (todayShifts.length ? 'Shift 00.00 – 05.00' : 'Tidak ada shift hari ini.') + '</p>' +
+      (todayClasses.length
+        ? '<ul class="list">' + todayClasses.map(function (c) {
+            return '<li class="agenda-row"><span class="time-pill">' + c.start + ' – ' + c.end + '</span><span class="todo-title">' + esc(c.name) + '</span></li>';
+          }).join('') + '</ul>'
+        : '<p class="muted">Tidak ada kuliah hari ini.</p>') +
+      '<p class="section-label">Waktu luang (07.00–22.00)</p>' +
+      (free.length
+        ? '<div class="chips">' + free.map(function (w) { return '<span class="chip st-selesai">' + w + '</span>'; }).join('') + '</div>'
+        : '<p class="muted">Tidak ada waktu luang yang cukup.</p>');
+
     return hero + '<section class="bento">' +
       widget('w-focus', 'Focus today', 'tugas', focusBody) +
       widget('w-agenda', 'Today’s agenda', 'kalender', agendaBody) +
@@ -1675,6 +1822,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       widget('w-fin', 'Finance', 'keuangan', finBody) +
       stickyHTML +
       widget('w-goals', 'Goals', 'tujuan', goalsBody) +
+      widget('w-today', 'Today: work & class', 'kerja', todayBody) +
       widget('w-rent', 'Bot rental', 'sewabot', rentBody) +
       '</section>';
   }
@@ -1707,14 +1855,14 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
   var VIEWS = {
     beranda: viewBeranda, tugas: viewTugas, kalender: viewKalender, keuangan: viewKeuangan,
     akademik: viewAkademik, tujuan: viewTujuan, hima: viewHima, sekretariat: viewSekretariat,
-    notulen: viewNotulen, kontak: viewKontak, bisnis: viewBisnis, sewabot: viewSewaBot, mendatang: viewMendatang,
+    notulen: viewNotulen, kontak: viewKontak, bisnis: viewBisnis, sewabot: viewSewaBot, mendatang: viewMendatang, kerja: viewKerja,
     pengaturan: viewPengaturanLengkap
   };
   var SUBMITS = {
     taskForm: submitTask, eventForm: submitEvent, txForm: submitTx, courseForm: submitCourse,
     goalForm: submitGoal, habitForm: submitHabit, programForm: submitProgram, letterForm: submitLetter,
     noteForm: submitNote, contactForm: submitContact, clientForm: submitClient, projectForm: submitProject,
-    paymentForm: submitPayment, rentalForm: submitRental, loginForm: submitLogin
+    paymentForm: submitPayment, rentalForm: submitRental, loginForm: submitLogin, shiftForm: submitShift, classForm: submitClass
   };
 
   /* ---------- Routing & render ---------- */

@@ -294,3 +294,10 @@
   body { background: #fff; color: #000; }
   .card, .item { box-shadow: none; border-color: #000; }
 }
+
+/* ---------- Shift kerja & jadwal kuliah ---------- */
+.cal-chip--s { background: var(--mint); }
+.cal-chip--c { background: var(--lav); }
+.w-today { grid-column: span 3; background: var(--mint); color: var(--ink); }
+.w-today .muted { color: #4A4540; }
+.w-today .chip { color: var(--text); }
