@@ -620,8 +620,8 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
 
   function eventItem(e) {
     return '<li class="item"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p>' +
-      '<div class="chips"><span class="chip k-hima">' + rangeLabel(e) + '</span>' +
-      '<span class="chip">' + timeLabel(e) + '</span>' + (e.done ? '<span class="chip st-selesai">Done</span>' : '') + '</div></div>' +
+      '<div class="chips"><span class="chip chip--date">' + rangeLabel(e) + '</span>' +
+      '<span class="chip chip--time">' + timeLabel(e) + '</span>' + (e.done ? '<span class="chip st-selesai">Done</span>' : '') + '</div></div>' +
       '<div class="item-actions">' + doneBtn('e', e) + rowActions('e', e.id) + '</div></li>';
   }
 
@@ -1675,7 +1675,7 @@ const sb = SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KE
       : '<ul class="list">' + list.map(function (e) {
           var ongoing = e.date <= today && (e.endDate || e.date) >= today;
           return '<li class="item' + (e.done ? ' is-done' : '') + '"><div class="item-body"><p class="item-title">' + esc(e.title) + '</p><div class="chips">' +
-            '<span class="chip k-hima">' + rangeLabel(e) + '</span><span class="chip">' + timeLabel(e) + '</span>' +
+            '<span class="chip chip--date">' + rangeLabel(e) + '</span><span class="chip">' + timeLabel(e) + '</span>' +
             (ongoing ? '<span class="chip st-berjalan">Ongoing</span>' : '') +
             (e.done ? '<span class="chip st-selesai">Done</span>' : '') +
             '</div></div><div class="item-actions">' + doneBtn('e', e) + '</div></li>';

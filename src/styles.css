@@ -301,3 +301,25 @@
 .w-today { grid-column: span 3; background: var(--mint); color: var(--ink); }
 .w-today .muted { color: #4A4540; }
 .w-today .chip { color: var(--text); }
+
+/* ---------- Warna tanggal dan jam (mode terang & gelap) ---------- */
+:root {
+  --date-bg: #B7D7E8;
+  --date-ink: #252525;
+  --time-bg: #F2D477;
+  --time-ink: #252525;
+}
+[data-theme="dark"] {
+  --date-bg: #2E4A5C;
+  --date-ink: #D6ECF7;
+  --time-bg: #5C4A1E;
+  --time-ink: #F7E2A0;
+}
+.date-pill, .chip--date {
+  background: var(--date-bg); color: var(--date-ink);
+  border: 2px solid var(--line);
+}
+.time-pill, .chip--time {
+  background: var(--time-bg); color: var(--time-ink);
+  border: 2px solid var(--line);
+}
